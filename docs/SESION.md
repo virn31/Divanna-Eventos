@@ -28,21 +28,23 @@ Víctor dice **"cerrar"** al terminar el día y **"continuar"** al día siguient
 
 ## Estado
 
-**Actualizado:** 2026-11-23 · **Rama de Estado:** `main` · **Producción:** `main` en `a915278`. **706 pruebas pasan.**
+**Actualizado:** 2026-11-29 · **Rama de Estado:** `main` · **Producción:** `main` en `5740010`. **717 pruebas pasan.**
 
-**Hecho el 2026-11-23** (detalle en `docs/decisiones.md`):
-- Paquetes de El Vaso Maíz vigentes desde hoy (flyers de Drive / Paquetes, Vaso Maíz): 6 paquetes, Paquete Paletas, Mini Hotcakes y elote de 30 a $1,600. Los paquetes anteriores (`vm_paquete_1..5`) quedan retirados, sin borrarse, para no cambiar las comandas que ya los traen. Página, catálogo, comanda y fotos de `paquetes/` actualizados.
-- Dirección: la buena es 3926. **Pendiente de Diana:** corregir el 2993 en los flyers "Nuestros Paquetes" y "Sabritas Preparadas" (en Drive y en `paquetes/`).
-- Galería / elvasomaiz: 5 fotos nuevas (`vamosmaiz 1-5`), ya visibles en producción. DiMa las lee hasta que alguien use el chat (8 imágenes pendientes de lectura al cierre).
-
-- Mesa con 10 sillas Jardinera: **$250** (antes $220; mesa sola para cambio de silla $100). Los paquetes navideños (flyers de Drive) y los paquetes de mesas por personas no cambian. EVT-759399 (Pedro Rentería) ya se había cobrado bien: $310.
-- Tono de DiMa (Víctor): de tú, "informal pero no tanto": sin "ahí te van", "nomás", "ahorita"; frases que introducen la información; cada cantidad con su palabra ("50 personas son $4,000", no "50 son").
-- **Acceso nuevo:** el push a `main` ya funciona desde Claude (antes se negaba). El conector de Airtable de claude.ai sí entra a la base DiMa OS (`appkpCfDADzQJ5G9H`), aunque el token local dé 403. El conector de Google Drive de claude.ai NO ve la carpeta: usar `herramientas-dima/drive.js`, `lecturas.js` y `bajar-fotos.js`.
+**Hecho el 2026-11-29** (detalle en `docs/decisiones.md`):
+- Diana subió 2 flyers nuevos a Drive / Paquetes, Vaso Maíz. **Paquete Ramen** (50 pz, $2,750, 3 toppings; clave `vm_ramen`) en catálogo de DiMa, comanda y fotos (`paquetes/vasomaiz-paquete-ramen.jpg`). Menú "Paquetes y Antojitos": Maruchan de 30 ($1,050) solo como complemento de otro paquete; raspados 5 de 8 sabores (listados); foto `vasomaiz-paletas-raspados-maruchan-elote.jpg` reemplazada. Página: "Paquetes de 65 a 140 piezas", etiqueta Ramen, "de hora y media a 2 horas de servicio". Verificado en producción.
+- Al empezar había 7 commits del 27 y 28-nov hechos desde otra sesión (probablemente la nube) que no actualizó este archivo. Lo que hicieron (ya en producción, detalle en `docs/decisiones.md`): varias brigadas por evento en 👷 Asignar; al editar el pedido lo escrito manda (productos se releen del texto); comandas de Diana por Telegram, "Leer comanda" de la app y eventos capturados a mano se guardan tal cual las escribió; anticipo de comanda por Telegram con botones 💵/🏦/🏧.
+- **Regla:** trabajar en una sola sesión a la vez (terminal o nube); siempre "cerrar" al terminar para que quede en GitHub y en este archivo.
 
 **Siguientes pasos:**
-1. Diana sube los 2 flyers corregidos (3926) → reemplazar `paquetes/vasomaiz-paquetes-1-a-6.jpg` y `paquetes/vasomaiz-sabritas-preparadas.jpg` (achicar con `herramientas-dima/achicar.ps1`, 1200 px).
-2. Confirmar que DiMa ya leyó las 8 imágenes nuevas (`node lecturas.js`): se leen cuando alguien usa el chat.
-3. Siguen los pendientes del 2026-11-11 (abajo).
+1. Diana: corregir 2993 → 3926 en los flyers "Paquete 6" y "Sabritas Preparadas" de Drive (siguen del 23-nov) → reemplazar `paquetes/vasomaiz-paquetes-1-a-6.jpg` y `paquetes/vasomaiz-sabritas-preparadas.jpg` (`herramientas-dima/achicar.ps1`, 1200 px).
+2. Confirmar que DiMa leyó las 2 imágenes nuevas de Drive (`node lecturas.js`; al cierre: 60 de 62 leídas). Se leen cuando alguien usa el chat.
+3. Probar en real lo del 27-28-nov: un evento con 2 brigadas, una comanda de Diana por Telegram (que quede tal cual) y el anticipo con botón.
+4. Siguen los pendientes del 2026-11-23 y 2026-11-11 (abajo).
+
+**Lo anterior (2026-11-23):**
+- Paquetes de El Vaso Maíz vigentes desde el 23-nov (6 paquetes, Paletas, Mini Hotcakes, elote de 30 a $1,600); los `vm_paquete_1..5` quedan retirados sin borrarse. Dirección buena: 3926.
+- Mesa con 10 sillas Jardinera: **$250** (mesa sola $100). Tono de DiMa: de tú, "informal pero no tanto", cada cantidad con su palabra.
+- **Acceso:** el push a `main` funciona desde Claude. El conector de Airtable de claude.ai entra a la base DiMa OS aunque el token local dé 403. El conector de Google Drive de claude.ai NO ve la carpeta: usar `herramientas-dima/drive.js`, `lecturas.js` y `bajar-fotos.js`.
 
 **Lo anterior (2026-11-11):**
 
