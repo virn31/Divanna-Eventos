@@ -91,6 +91,7 @@ const FOTOS_PAQUETES_VASOMAIZ = [
   'paquetes/vasomaiz-paquetes-1-a-6.jpg',
   'paquetes/vasomaiz-paletas-raspados-maruchan-elote.jpg',
   'paquetes/vasomaiz-sabritas-preparadas.jpg',
+  'paquetes/vasomaiz-paquete-ramen.jpg',
 ];
 
 const CATALOGO = `CATÁLOGO REAL DE EL VASO MAÍZ (paquetes para eventos, por piezas, vigentes desde el 23-nov-2026 -- cualquier lista anterior ya no aplica). Todos incluyen salsas/chamoy/limones/servilletas/cucharas/tenedores y se sirven en vaso kraft de 10oz. Servicio: Paquetes 1 y 2 = 1 hora y media; los demás paquetes = 2 horas. +$250 extra si el evento es después de las 8pm:
@@ -107,9 +108,10 @@ Anticipo fijo de $500 (sin importar el paquete). Los datos de pago (transferenci
 
 OTROS PRODUCTOS DE EL VASO MAÍZ (fuera de los paquetes, se pueden agregar aparte o sustituir):
 - Sabritas Preparadas: 50 piezas = $1,900 (3 bases a elegir entre Tostitos/Ruffles/Doritos/Chips verdes + 7 toppings a elegir entre churros, cacahuates, salchicha, pepino, jícama, rielito, gomitas, aros de durazno, panditas, skwinkles, pulparindo, pica gomas, serpentina y manguitos; complementos: tajín, chamoy, salsa especial, soya, guacamaya, limón, clamato y servilletas; se sirve en vaso de 12oz)
-- Raspados: 50 = $1,250, 75 = $1,800, 100 = $2,300 (5 sabores a elegir)
+- Raspados: 50 = $1,250, 75 = $1,800, 100 = $2,300 (5 sabores a elegir de 8: leche quemada, ciruela, durazno, vainilla, tamarindo, guayaba, leche con coco y diablito)
 - Elote Forrado: 10 = $600, 20 = $1,100, 30 = $1,600 (sabores Flaming y Doritos)
-- Paquete Maruchan: 30 = $1,050, 50 = $1,700, 70 = $2,300 (incluye 2h servicio, limones, salsas, chamoy, servilletas, cubiertos, vaso 10oz)
+- Paquete Maruchan: 50 = $1,700, 70 = $2,300 (incluye 2h servicio, limones, salsas, chamoy, servilletas, cubiertos, vaso 10oz). El de 30 Maruchan = $1,050 SOLO se vende como complemento de otro paquete contratado, no por sí solo
+- Paquete Ramen (50pz) = $2,750 (desde el 29-nov-2026): ramen Buldak servido en vaso kraft de 12oz con queso cheddar, queso monterrey, aderezo chipotle, variedad de salsas, limones, servilleta, cucharas y tenedores; 3 toppings a elegir entre Ruffles, Cheetos Flamin' Hot, Chips, Doritos y Tostitos; 2 horas de servicio
 
 CATÁLOGO REAL DE DIVANNA EVENTOS (mobiliario, vajilla y decoración):
 MOBILIARIO: Mesa cuadrada o redonda con 10 sillas Jardinera = $250 (incluye mantel en variedad de colores). Silla Jardinera = $15/pieza, Silla Tiffany = $18/pieza, Silla Antonella = $50/pieza.

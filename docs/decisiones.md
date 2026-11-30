@@ -646,3 +646,9 @@ Nuevo campo `Instrucciones_Equipo` por evento: DiMa guarda lo que el cliente ind
 **Decisión:** al guardar una comanda por Telegram cuyo papel no dice cómo se pagó el anticipo, el bot pregunta con botones 💵 Efectivo / 🏦 Transferencia / 🏧 Depósito (`cd:ae|at|ad`) y lo registra con el monto leído del papel (mismo cobro que el cuadre: pago a Diana). Si fue otro monto, ✍️ como antes. La nota "falta registrarlo" pasa a "registrado", así un botón tocado dos veces no cobra doble.
 **Por qué:** Diana tenía que ir a la app a 💵 Registrar pago después de cada comanda (Víctor).
 **Descartado:** registrar el anticipo sin preguntar la forma (el cuadre la necesita).
+
+## 2026-11-29 — Paquete Ramen y menú nuevo de El Vaso Maíz
+
+- **Decisión:** se agrega el Paquete Ramen (50 piezas, $2,750; clave `vm_ramen`, 3 toppings a elegir) al catálogo de DiMa, a la comanda y a las fotos de paquetes (`paquetes/vasomaiz-paquete-ramen.jpg`). Del menú nuevo "Paquetes y Antojitos": el Maruchan de 30 ($1,050) solo se vende como complemento de otro paquete, y los raspados se eligen 5 de 8 sabores (se listan). Se cambia la foto `vasomaiz-paletas-raspados-maruchan-elote.jpg` por la nueva. En la página: "Paquetes de 65 a 140 piezas", etiqueta Ramen y "de hora y media a 2 horas de servicio".
+- **Por qué:** Diana subió los dos flyers a Drive / Paquetes, Vaso Maíz el 29-nov.
+- **Alternativa descartada:** vender el ramen por pieza (el flyer solo trae el de 50).

@@ -301,7 +301,7 @@ const ENCARG = { id: 'recCOLAB000000004', fields: { Nombre: 'Ana', Rol: 'Encarga
   ] }, { stop_reason: 'end_turn', content: [{ type: 'text', text: 'El de XV incluye mampara y mesas. ¿Para cuántos invitados?' }] }];
   res = await chat({ historial });
   const p = llamadasClaude[0];
-  ok(res.code === 200 && res.body.texto.includes('paquete') && res.body.fotos.includes('/referencias/paquete-xv-6000.jpg') && res.body.fotos.length === 4, 'chat: texto y fotos (XV + 3 de Vaso Maíz)');
+  ok(res.code === 200 && res.body.texto.includes('paquete') && res.body.fotos.includes('/referencias/paquete-xv-6000.jpg') && res.body.fotos.length === 5, 'chat: texto y fotos (XV + 4 de Vaso Maíz)');
   const vuelta2 = llamadasClaude[1];
   ok(llamadasClaude.length === 2 && res.body.texto.includes('¿Para cuántos invitados?') && vuelta2.messages[2].content[0].content.includes('Paquetes de El Vaso Maíz'),
     'chat: después de mostrar fotos DiMa sabe de qué son y las comenta (ya no se queda trabada)');
@@ -423,6 +423,10 @@ const ENCARG = { id: 'recCOLAB000000004', fields: { Nombre: 'Ana', Rol: 'Encarga
     const catVM = require(path.join(repo, 'api/_dima-catalogo.js')).CATALOGO;
     ok(catVM.includes('Paquete 6 (140pz) = $4,350') && catVM.includes('30 = $1,600') && !catVM.includes('$1,750') && !/serpiente,/.test(catVM) && catVM.includes('2993'),
       'catálogo VM: precios del 23-nov, elote de 30 con precio, sin el topping repetido y aviso de la dirección mal escrita en el flyer');
+    ok(catVM.includes('Paquete Ramen (50pz) = $2,750') && /30 Maruchan = \$1,050 SOLO se vende como complemento/.test(catVM) && catVM.includes('leche quemada')
+      && prod.CLAVES_VIGENTES.includes('vm_ramen') && prod.piezasVasoMaiz([{ clave: 'vm_ramen', cantidad: 1 }]) === 50
+      && require(path.join(repo, 'api/_dima-catalogo.js')).FOTOS_PAQUETES_VASOMAIZ.includes('paquetes/vasomaiz-paquete-ramen.jpg'),
+      'catálogo VM (29-nov): Paquete Ramen de 50 a $2,750 con su foto, Maruchan de 30 solo como complemento y los 8 sabores de raspado');
     ok(catVM.includes('10 sillas Jardinera = $250') && catVM.includes('$250 − (10 × $15) = $100') && catVM.includes('= $600 total') && !/\$220/.test(catVM),
       'catálogo DV: la mesa con 10 sillas Jardinera cuesta $250 (Víctor 2026-11-23) y la mesa sola $100');
   }
