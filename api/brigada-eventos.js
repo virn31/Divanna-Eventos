@@ -14,7 +14,7 @@
 const { ROLES, requerirSesion, GERENCIAS, puestoGerente } = require('./_sesion');
 const { alcanceDe, leerEventos, alertasEquipoDeHoy, opcionesVista } = require('./_eventos');
 const { staffParaApp } = require('./_staff');
-const { vistaMes } = require('./_calendario');
+const { vistaMes, vistaAnio } = require('./_calendario');
 const { vistaLogistica } = require('./_logistica');
 const { opcionesProduccion: opcionesDeProduccion } = require('./_produccion');
 const { veDinero, inventarioParaCargos } = require('./_cargos');
@@ -42,6 +42,11 @@ module.exports = async (req, res) => {
 
     // Calendario del equipo (?vista=calendario&mes=YYYY-MM): todos ven todo, sin montos.
     if ((req.query || {}).vista === 'calendario') {
+      // Vista de año (?anio=YYYY): solo conteos por día.
+      if (/^\d{4}$/.test(req.query.anio || '')) {
+        res.status(200).json(await vistaAnio(colaborador, req.query.anio));
+        return;
+      }
       const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(req.query.mes || '') ? req.query.mes : new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mazatlan' }).format(new Date()).slice(0, 7);
       res.status(200).json(await vistaMes(colaborador, mes));
       return;

@@ -848,9 +848,11 @@
     b.querySelector('.ficha-flecha').textContent = abrir ? 'Cerrar ▴' : 'Ver todo ▾';
   }
 
+  // Mientras alguien escribe en una ficha, la lista no se vuelve a pintar (se perdería lo escrito).
+  const EDITANDO = '.instr-texto:focus, .instr-texto[data-sucio], .msgcli-texto:focus, .msgcli-texto[data-sucio], .agenda :focus, .agenda[data-sucio], .editar :focus, .editar[data-sucio], .din-caja :focus';
   function renderEventos(eventos){
     // El polling cada 30s no debe borrar instrucciones a medio escribir.
-    if(mainContent.querySelector('.instr-texto:focus, .instr-texto[data-sucio], .msgcli-texto:focus, .msgcli-texto[data-sucio], .agenda :focus, .agenda[data-sucio], .editar :focus, .editar[data-sucio], .din-caja :focus')) return;
+    if(mainContent.querySelector(EDITANDO)) return;
     eventosPintados = eventos;
     if(!eventos.length){
       mainContent.innerHTML = `<div class="empty-state">🗓️<br>Sin eventos activos por ahora.</div>`;
@@ -1903,11 +1905,25 @@
   refreshBtn.addEventListener('click', () => { histCargado = 0; cuadreCargado = 0; loadDashboard(); });
   // Desde el calendario: "📋 Abrir ficha completa" lleva a la ficha del evento en 🗓️ Eventos
   // (✏️ Editar, 👷 Asignar, 💰 Dinero), igual que a los gerentes en la app. Víctor 2026-11-11.
-  function fichaDesdeCalendario(id){
+  // Si el evento es nuevo (se capturó en el calendario hace menos de 30 s) todavía no está
+  // pintado: se recarga la lista y se busca otra vez. Antes decía "puede que ya se haya
+  // cerrado" aunque estuviera abierto (EVT-211007, 2026-12-03).
+  async function fichaDesdeCalendario(id){
     if(location.hash !== '#eventos') location.hash = '#eventos';
     mostrarVentana();
-    const fila = mainContent.querySelector(`.evento-row[data-din-ev="${CSS.escape(id)}"]`);
-    if(!fila){ avisoBreve('Ese evento no está en la lista de Eventos (puede que ya se haya cerrado).'); return; }
+    const buscar = () => mainContent.querySelector(`.evento-row[data-din-ev="${CSS.escape(id)}"]`);
+    let fila = buscar();
+    if(!fila){
+      avisoBreve('Buscando el evento…');
+      await loadDashboard();
+      fila = buscar();
+    }
+    if(!fila){
+      avisoBreve(mainContent.querySelector(EDITANDO)
+        ? 'Tienes algo a medio escribir en otra ficha: guárdalo o bórralo y vuelve a abrir este evento.'
+        : 'No encontré ese evento en la lista. Toca 🔄 Actualizar y vuelve a intentar.');
+      return;
+    }
     const boton = fila.querySelector('.ev-ficha');
     if(boton && !fichasAbiertas.has(id)) abrirFicha(boton);
     fila.scrollIntoView({ behavior: 'smooth', block: 'start' });
