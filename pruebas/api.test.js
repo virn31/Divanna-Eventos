@@ -3954,6 +3954,17 @@ const ENCARG = { id: 'recCOLAB000000004', fields: { Nombre: 'Ana', Rol: 'Encarga
     reset();
     respuestas = [{ records: [fila('recEVDV1', { Servicios_Solicitados: 'Mesas' }), fila('recEVCI1', { Servicios_Solicitados: 'Renta de Casa Isabella' })] }, { records: [] }, { records: [] }];
     ok(verIds(await vistaMes({ id: 'x', rol: 'Admin' }, '2026-12')) === 'recEVDV1,recEVCI1', 'gerentes: el calendario del Admin sí lo trae');
+    // Vista de año: conteos por día, con el mismo filtro de gerencia y los días bloqueados.
+    const { vistaAnio } = require('../api/_calendario');
+    reset();
+    respuestas = [{ records: [fila('recEVDV1', { Servicios_Solicitados: 'Mesas' }), fila('recEVCI1', { Servicios_Solicitados: 'Renta de Casa Isabella' })] }];
+    bloqueosPrueba = [{ id: 'recBQ1', fields: { Fecha: '2026-12-25', Negocio: 'Ambos' } }];
+    const anioEden = await vistaAnio(eden, '2026');
+    ok(anioEden.dias['2026-12-05'].total === 1 && anioEden.bloqueos.join() === '2026-12-25', 'calendario año: Eden ve 1 evento el 5-dic (sin Casa Isabella) y el día bloqueado');
+    reset();
+    respuestas = [{ records: [fila('recEVDV1', { Servicios_Solicitados: 'Mesas' }), fila('recEVCI1', { Servicios_Solicitados: 'Renta de Casa Isabella' })] }];
+    const anioAdmin = await vistaAnio({ id: 'x', rol: 'Admin' }, '2026');
+    ok(anioAdmin.dias['2026-12-05'].total === 2 && !JSON.stringify(anioAdmin).includes('Mesas'), 'calendario año: el Admin ve los 2 y solo llegan conteos (sin servicios ni clientes)');
   }
 
   // ---------- Compras de insumos: la gerente, 7 y 2 días antes ----------

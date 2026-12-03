@@ -18,6 +18,8 @@ window.DimaCalendario = (function(){
   const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   let o = null, mes = null, datos = null, diaSel = null, panel = null;
+  // Escala del calendario (Víctor 2026-12-03): 'dia', 'mes' o 'anio'.
+  let escala = 'mes', anio = null, anioDatos = null;
   // Pestaña activa y estado de Logística.
   let vista = 'mes', logDesde = null, logDias = 1, logFiltro = null, logAgrupar = 'hora', logDatos = null;
 
@@ -66,6 +68,20 @@ window.DimaCalendario = (function(){
       .cal-lleno-tag{display:inline-block; font-size:0.62rem; font-weight:800; letter-spacing:.02em; color:#1a1208; background:#e6a23c; border-radius:6px; padding:1px 4px; margin-left:2px;}
       .cal-lleno{margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid #e6a23c; color:var(--paper);}
       .cal-bloq{margin-top:10px; padding:10px 12px; border-radius:12px; border:1px dashed #e66767; display:flex; justify-content:space-between; gap:8px; align-items:center;}
+      .cal-esc{display:flex; gap:6px; margin-top:12px;}
+      .cal-esc button{flex:1; border:1.5px solid var(--line); border-radius:999px; padding:8px 10px; min-height:40px; font:inherit; font-weight:700; cursor:pointer; background:var(--ink); color:var(--paper);}
+      .cal-esc button.on{border-color:var(--maiz); background:var(--maiz); color:var(--ink);}
+      .cal-anio{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin-top:8px;}
+      .cal-mini{padding:8px; border-radius:12px; background:var(--ink); border:1px solid var(--line);}
+      .cal-mini-tit{display:flex; justify-content:space-between; align-items:baseline; width:100%; border:none; background:none; color:var(--paper); font:inherit; font-weight:800; text-transform:capitalize; cursor:pointer; padding:0 0 6px;}
+      .cal-mini-tit small{color:var(--muted); font-weight:600; text-transform:none;}
+      .cal-mini-grid{display:grid; grid-template-columns:repeat(7, 1fr); gap:2px;}
+      .cal-mini-grid span{text-align:center; font-size:0.65rem; color:var(--muted);}
+      .cal-md{position:relative; aspect-ratio:1; border:none; border-radius:6px; background:none; color:var(--paper); font:inherit; font-size:0.75rem; padding:0; cursor:pointer;}
+      .cal-md.vacio{visibility:hidden;}
+      .cal-md.con{font-weight:800; background:color-mix(in srgb, var(--c) 35%, transparent);}
+      .cal-md.hoy{outline:2px solid var(--maiz);}
+      .cal-md.bloq{text-decoration:line-through; color:#e66767;}
       .cal-tabs{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px; padding:4px; border-radius:14px; background:var(--ink); border:1px solid var(--line);}
       .cal-tabs button{border:none; border-radius:10px; padding:10px 8px; min-height:44px; font:inherit; font-weight:700; cursor:pointer; background:none; color:var(--muted);}
       .cal-tabs button.on{background:var(--maiz); color:var(--ink);}
@@ -243,7 +259,14 @@ window.DimaCalendario = (function(){
     const cuerpo = panel.querySelector('#calCuerpo');
     cuerpo.innerHTML = '<div class="esqueleto"><div class="hueso"></div><div class="hueso"></div><div class="hueso chico"></div></div>';
     try {
+      if(escala === 'anio'){
+        anio = anio || mes.slice(0, 4);
+        anioDatos = await o.api(`/api/brigada-eventos?vista=calendario&anio=${anio}`);
+        pintarAnio();
+        return;
+      }
       datos = await o.api(`/api/brigada-eventos?vista=calendario&mes=${mes}`);
+      if(escala === 'dia' && !(diaSel && diaSel.startsWith(mes))) diaSel = hoy().startsWith(mes) ? hoy() : `${mes}-01`;
       pintar();
     } catch(e){
       if(e.message === 'sesion') return;
@@ -291,16 +314,20 @@ window.DimaCalendario = (function(){
         <span class="cal-num">${d}</span>${bloqDia[f] ? ' ⛔' : ''}${llenoDia[f] ? '<span class="cal-lleno-tag">LLENO</span>' : ''}
         <span class="cal-pts">${evs.slice(0, 6).map(ev => `<i style="background:${COLOR[ev.negocio] || '#888'};"></i>`).join('')}</span></button>`;
     }
+    const enDia = escala === 'dia';
     const lista = diaSel ? (porDia[diaSel] || []) : datos.eventos;
     const bloqueos = diaSel ? (bloqDia[diaSel] || []) : datos.bloqueos;
     const negociosBloqueo = datos.negociosBloqueo || (datos.soloVasoMaiz ? ['El Vaso Maiz'] : ['Ambos', 'Divanna Eventos', 'El Vaso Maiz']);
     panel.querySelector('#calCuerpo').innerHTML = `
       ${datos.puedeEditar ? `<div class="cal-form" style="margin-top:12px;"><button data-cal="nuevo">➕ Capturar evento</button></div><div id="calNuevo"></div>` : ''}
-      <div class="cal-nav"><button data-cal="mes" data-n="-1">‹</button><span>${e(textoMes(mes))}</span><button data-cal="mes" data-n="1">›</button></div>
+      ${selectorEscala()}
+      ${enDia
+        ? `<div class="cal-nav"><button data-cal="dia-mover" data-n="-1" aria-label="Día anterior">‹</button><span style="text-transform:none;">${e(mayuscula(textoDia(diaSel)))} ${e(diaSel.slice(0, 4))}${diaSel === hoy() ? ' · hoy' : ''}</span><button data-cal="dia-mover" data-n="1" aria-label="Día siguiente">›</button></div>`
+        : `<div class="cal-nav"><button data-cal="mes" data-n="-1" aria-label="Mes anterior">‹</button><span>${e(textoMes(mes))}</span><button data-cal="mes" data-n="1" aria-label="Mes siguiente">›</button></div>`}
       <div class="cal-ley"><span><i style="background:${COLOR['Divanna Eventos']};"></i>Divanna</span><span><i style="background:${COLOR['El Vaso Maiz']};"></i>El Vaso Maíz</span><span>⛔ día bloqueado</span><span><b style="color:#e6a23c;">LLENO</b> sin cupo</span></div>
       ${datos.llenosError ? '<div class="cal-sub">⚠️ No se pudo revisar qué días están llenos; intenta en un momento.</div>' : ''}
-      <div class="cal-grid">${['L','M','M','J','V','S','D'].map(x => `<div class="cal-dsem">${x}</div>`).join('')}${celdas}</div>
-      <div class="cal-sec">${diaSel ? `${e(textoDia(diaSel))} <button class="sec" data-cal="todo" style="border:none; background:none; color:var(--muted); font:inherit; cursor:pointer;">(ver todo el mes)</button>` : `Eventos de ${e(textoMes(mes))} (${datos.eventos.length})`}</div>
+      ${enDia ? '' : `<div class="cal-grid">${['L','M','M','J','V','S','D'].map(x => `<div class="cal-dsem">${x}</div>`).join('')}${celdas}</div>`}
+      <div class="cal-sec">${enDia ? `Eventos del día (${lista.length})` : diaSel ? `${e(textoDia(diaSel))} <button class="sec" data-cal="todo" style="border:none; background:none; color:var(--muted); font:inherit; cursor:pointer;">(ver todo el mes)</button>` : `Eventos de ${e(textoMes(mes))} (${datos.eventos.length})`}</div>
       ${(diaSel ? (llenoDia[diaSel] ? [llenoDia[diaSel]] : []) : (datos.llenos || [])).map(l => `<div class="cal-lleno">📅 <b>${e(textoDia(l.fecha))}: lleno</b> · ${e(l.detalle)}<br><span class="cal-sub">DiMa ya no ofrece este día${datos.puedeEditar ? '; si aun así quieren otro evento, captúralo a mano con ➕' : ''}.</span></div>`).join('')}
       ${bloqueos.map(b => `<div class="cal-bloq"><span>⛔ ${e(textoDia(b.fecha))} · ${e(NOMBRE[b.negocio] || b.negocio)} · ${e(b.motivo)}</span>${b.editable ? `<button class="sec" data-cal="desbloquear" data-id="${e(b.id)}" style="border:none; border-radius:10px; padding:8px 12px; background:var(--line); color:var(--paper); font:inherit; cursor:pointer;">Quitar</button>` : ''}</div>`).join('')}
       ${lista.length ? lista.map(tarjetaEvento).join('') : `<div class="cal-sub" style="margin-top:8px;">${diaSel ? 'No hay eventos este día.' : 'No hay eventos autorizados este mes.'}</div>`}
@@ -318,6 +345,41 @@ window.DimaCalendario = (function(){
           <button data-cal="bloquear">Bloquear día</button>
           <div class="cal-msg" id="calBloqMsg"></div>
         </div>` : ''}`;
+  }
+
+  function selectorEscala(){
+    return `<div class="cal-esc" role="group" aria-label="Ver por">${[['dia', 'Día'], ['mes', 'Mes'], ['anio', 'Año']].map(([v, t]) => `<button data-cal="escala" data-e="${v}" class="${escala === v ? 'on' : ''}" aria-pressed="${escala === v}">${t}</button>`).join('')}</div>`;
+  }
+
+  // Año completo: 12 meses chiquitos; cada día con eventos se pinta del color del negocio.
+  // Tocar un día abre la vista de día; tocar el nombre del mes, la de mes.
+  function pintarAnio(){
+    const e = o.esc;
+    const bloq = new Set(anioDatos.bloqueos || []);
+    const dias = anioDatos.dias || {};
+    let total = 0;
+    const meses = MESES.map((nombre, i) => {
+      const m = `${anio}-${String(i + 1).padStart(2, '0')}`;
+      const desplazo = (new Date(Date.UTC(Number(anio), i, 1)).getUTCDay() + 6) % 7;
+      const diasMes = new Date(Date.UTC(Number(anio), i + 1, 0)).getUTCDate();
+      let n = 0, celdas = '<i class="cal-md vacio"></i>'.repeat(desplazo);
+      for(let d = 1; d <= diasMes; d++){
+        const f = `${m}-${String(d).padStart(2, '0')}`;
+        const x = dias[f];
+        if(x) n += x.total;
+        const negs = x ? [...new Set(x.negocios)] : [];
+        const color = negs.length === 1 ? (COLOR[negs[0]] || '#888') : negs.length ? '#9b7fd1' : '';
+        celdas += `<button class="cal-md ${x ? 'con' : ''} ${f === hoy() ? 'hoy' : ''} ${bloq.has(f) ? 'bloq' : ''}" ${color ? `style="--c:${color};"` : ''} data-cal="anio-dia" data-f="${f}" aria-label="${e(textoDia(f))}: ${x ? x.total : 0} eventos${bloq.has(f) ? ', bloqueado' : ''}">${d}</button>`;
+      }
+      total += n;
+      return `<div class="cal-mini"><button class="cal-mini-tit" data-cal="anio-mes" data-m="${m}">${nombre}<small>${n ? `${n} evento${n === 1 ? '' : 's'}` : 'sin eventos'}</small></button>
+        <div class="cal-mini-grid">${['L','M','M','J','V','S','D'].map(x => `<span>${x}</span>`).join('')}${celdas}</div></div>`;
+    }).join('');
+    panel.querySelector('#calCuerpo').innerHTML = `
+      ${selectorEscala()}
+      <div class="cal-nav"><button data-cal="anio-mover" data-n="-1" aria-label="Año anterior">‹</button><span>${e(anio)} <small style="text-transform:none; color:var(--muted); font-weight:600;">· ${total} evento${total === 1 ? '' : 's'}</small></span><button data-cal="anio-mover" data-n="1" aria-label="Año siguiente">›</button></div>
+      <div class="cal-ley"><span><i style="background:${COLOR['Divanna Eventos']};"></i>Divanna</span><span><i style="background:${COLOR['El Vaso Maiz']};"></i>El Vaso Maíz</span><span><i style="background:#9b7fd1;"></i>los dos</span><span style="color:#e66767;text-decoration:line-through;">día bloqueado</span></div>
+      <div class="cal-anio">${meses}</div>`;
   }
 
   function lleno(d){
@@ -592,6 +654,23 @@ window.DimaCalendario = (function(){
     if(accion === 'tab'){ vista = b.dataset.t; mostrarVista(); return; }
     if(accion.startsWith('log-')){ clicLog(b, accion); return; }
     if(accion === 'mes'){ mes = moverMes(mes, Number(b.dataset.n)); diaSel = null; cargar(); return; }
+    if(accion === 'escala'){
+      const antes = escala;
+      escala = b.dataset.e;
+      panel.scrollTop = 0;
+      if(escala === 'anio') anio = (diaSel || mes).slice(0, 4);
+      if(escala === 'mes' && antes === 'dia') diaSel = null;
+      cargar();
+      return;
+    }
+    if(accion === 'dia-mover'){
+      diaSel = sumarDias(diaSel, Number(b.dataset.n));
+      if(diaSel.startsWith(mes)) pintar(); else { mes = diaSel.slice(0, 7); cargar(); }
+      return;
+    }
+    if(accion === 'anio-mover'){ anio = String(Number(anio) + Number(b.dataset.n)); cargar(); return; }
+    if(accion === 'anio-mes'){ mes = b.dataset.m; diaSel = null; escala = 'mes'; panel.scrollTop = 0; cargar(); return; }
+    if(accion === 'anio-dia'){ diaSel = b.dataset.f; mes = diaSel.slice(0, 7); escala = 'dia'; panel.scrollTop = 0; cargar(); return; }
     if(accion === 'dia'){ diaSel = diaSel === b.dataset.f ? null : b.dataset.f; pintar(); return; }
     if(accion === 'todo'){ diaSel = null; pintar(); return; }
     if(accion === 'nuevo'){ formularioNuevo(); return; }

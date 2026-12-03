@@ -293,6 +293,29 @@ async function vistaMes(colaborador, mes) {
   };
 }
 
+// Vista de año (YYYY): cuántos eventos hay cada día y de qué negocio, y qué días están
+// bloqueados. Solo conteos, sin clientes ni montos (Víctor 2026-12-03: día, mes y año).
+async function vistaAnio(colaborador, anio) {
+  const desde = `${anio}-01-01`, sig = `${Number(anio) + 1}-01-01`;
+  const enRango = (campo) => `AND(NOT(IS_BEFORE({${campo}}, DATETIME_PARSE("${desde}"))), IS_BEFORE({${campo}}, DATETIME_PARSE("${sig}")))`;
+  const [eventos, bloqueos] = await Promise.all([
+    todas(`${TABLES.EVENTOS}?filterByFormula=${encodeURIComponent(`AND({Autorizacion_Diana} = "SI", NOT({Cancelado}), ${enRango('Fecha_Evento')})`)}`),
+    todas(`${TABLES.BLOQUEOS}?filterByFormula=${encodeURIComponent(enRango('Fecha'))}`),
+  ]);
+  const dias = {};
+  eventos.filter(r => !ocultoParaGerente(colaborador, r.fields) && r.fields.Fecha_Evento).forEach(r => {
+    const f = r.fields;
+    const d = (dias[f.Fecha_Evento] = dias[f.Fecha_Evento] || { total: 0, negocios: [] });
+    d.total++;
+    d.negocios.push(esVasoMaiz(f) ? NEGOCIOS.VM : (f.Negocio || NEGOCIOS.DV));
+  });
+  return {
+    anio: String(anio),
+    dias,
+    bloqueos: [...new Set(bloqueos.map(r => r.fields.Fecha).filter(Boolean))].sort(),
+  };
+}
+
 // Días bloqueados de hoy en adelante (para DiMa al cotizar).
 async function bloqueosProximos(dias = 240) {
   const hoy = hoyCuliacan();
@@ -737,6 +760,7 @@ module.exports = {
   googleConfigurado,
   sincronizarEvento,
   vistaMes,
+  vistaAnio,
   bloqueosProximos,
   mover,
   cancelar,
