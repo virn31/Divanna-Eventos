@@ -34,6 +34,10 @@ Usuario y PIN de 6 dígitos los da Víctor (tabla COLABORADORES). El PIN no se c
 Al asignar un evento llega un Telegram con el botón **Confirmar**; también se puede confirmar en la app con
 **Enterado, ya vi este evento**. Diana y Víctor ven quién confirmó.
 
+**🔄 El cliente cambió algo (último momento):** cualquiera de la brigada del evento escribe en la app lo que el cliente
+cambió en el momento (color de mantel, copa, platos, cubiertos…). Se guarda al instante, queda en la ficha y en
+Logística, y llega por Telegram a Diana y Víctor (con "💲 revisa si cambia el cobro"), al gerente y al equipo.
+
 1. **Instrucciones:** cada evento muestra hora de inicio, personas, instrucciones y lo que hay que llevar. Si
    cambian, llega otro aviso para confirmar.
 2. **Checklist de carga:** marcar cada cosa al subirla; no se puede pasar a "Salió del almacén" sin marcar todo.
