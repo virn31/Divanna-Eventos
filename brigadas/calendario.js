@@ -215,6 +215,7 @@ window.DimaCalendario = (function(){
         <div><small>🚗 ${m.vehiculo ? `<b>${e(m.vehiculo)}</b> · ${e(m.brigada)}` : (m.brigada ? e(m.brigada) : 'sin vehículo')}${m.estatus ? ` · ${e(m.estatus)}` : ''}</small></div>
         ${m.clienteNombre || tel ? `<div><small>👤 ${e(m.clienteNombre || 'Cliente')}${tel ? ` · 📞 <a href="tel:${e(tel)}">${e(m.clienteTelefono)}</a>` : ''}</small></div>` : ''}
         ${m.notas ? `<div><small>📝 ${e(m.notas)}</small></div>` : ''}
+        ${m.cambiosUltimaHora ? `<div><small>🔄 <b>Cambió a último momento:</b> ${e(String(m.cambiosUltimaHora).trim().split('\n').pop())}</small></div>` : ''}
         ${(m.avisos || []).length ? `<div class="log-avisos">${m.avisos.map(a => `<span>⚠️ ${e(a)}</span>`).join('')}</div>` : ''}
         </div>
         ${m.editable || (m.propio && o.abrirFicha) ? `<div class="cal-acc">${m.editable ? `<button data-cal="log-editar">✏️ Editar logística</button>` : ''}${m.propio && o.abrirFicha ? `<button class="sec" data-cal="log-ficha">📋 Ficha</button>` : ''}</div>` : ''}

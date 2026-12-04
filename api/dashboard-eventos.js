@@ -775,6 +775,7 @@ module.exports = async (req, res) => {
         fecha: r.fields.Fecha_Evento || '',
         ubicacion: r.fields.Ubicacion || '',
         zona: r.fields.Zona || '',
+        cambiosUltimaHora: r.fields.Cambios_Ultima_Hora || '',
         invitados: r.fields.Invitados || null,
         // Qué lleva: el ✏️ Editar lo muestra para corregirlo (antes llegaba vacío).
         servicios: r.fields.Servicios_Solicitados || '',
@@ -838,6 +839,7 @@ module.exports = async (req, res) => {
         fecha: r.fields.Fecha_Evento || '',
         ubicacion: r.fields.Ubicacion || '',
         zona: r.fields.Zona || '',
+        cambiosUltimaHora: r.fields.Cambios_Ultima_Hora || '',
         invitados: r.fields.Invitados || null,
         servicios: r.fields.Servicios_Solicitados || '',
         montoEstimado: r.fields.Monto_Estimado_IA || null,

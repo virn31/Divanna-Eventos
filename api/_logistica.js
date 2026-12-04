@@ -100,6 +100,7 @@ function movimientosDe(r, brigadas) {
     negocio,
     ubicacion: f.Ubicacion || '',
     zona: f.Zona || '', // Norte/Sur del río (api/_zonas.js); '' = por definir
+    cambiosUltimaHora: f.Cambios_Ultima_Hora || '',
     invitados: f.Invitados || null,
     horaEvento: f.Hora_Inicio || '',
     fechaEvento: f.Fecha_Evento,
