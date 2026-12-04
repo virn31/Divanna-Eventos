@@ -43,6 +43,7 @@ window.DimaDinero = (function(){
         ${fila('Pagado', pesos(d.pagado))}
         ${fila('Falta por cobrar', pesos(d.resta), d.resta > 0 ? 'falta' : 'ok')}
       </div>
+      ${o.esAdmin() ? `<div class="din-recibo"><button type="button" class="din-btn" data-din="recibo">🧾 Mandar recibo</button><div class="din-msg din-recibo-msg">Te llega el PDF por Telegram para reenviárselo al cliente.</div></div>` : ''}
       ${d.cobros.length ? `<div class="din-lista"><b>Pagos</b>${d.cobros.map(c => `<div>${esc(c.fecha)} · ${pesos(c.monto)} · ${esc(c.forma)}${c.aDiana ? ' · a Diana' : ' · cobró la brigada'}</div>`).join('')}</div>` : ''}
       ${d.cargosExtra.length ? `<div class="din-lista"><b>Daños y faltantes</b>${d.cargosExtra.map(c => `<div>${esc(c.cantidad)} × ${esc(c.descripcion)}${c.menor ? ' (daño menor, 10%)' : ''} = ${pesos(c.total)}${c.sinPrecio ? ' ⚠️ precio escrito a mano' : ''}${c.nota ? ` · ${esc(c.nota)}` : ''} <small>(${esc(c.por)})</small> <button type="button" class="din-quitar" data-din="quitar-cargo" data-cargo="${esc(c.id)}">Quitar</button></div>`).join('')}</div>` : ''}
       <details class="din-caja" data-caja="cobro-${esc(ev.id)}"><summary>💵 Registrar cobro</summary>
@@ -121,9 +122,25 @@ window.DimaDinero = (function(){
       </details>`;
   }
 
+  // 🧾 Mandar recibo desde la ficha (Víctor 2026-12-03: antes solo estaba en el calendario).
+  async function mandarRecibo(b, ev){
+    const msg = b.parentElement.querySelector('.din-recibo-msg');
+    b.disabled = true;
+    msg.textContent = '🧾 Preparando el recibo…';
+    try {
+      const d = await postJson('/api/dashboard-eventos', { accion: 'enviar_recibo', eventoId: ev.id });
+      msg.textContent = `✅ Recibo enviado por Telegram (${d.enviados}). Reenvíaselo al cliente.`;
+    } catch(e){
+      if(e.message === 'sesion') return;
+      msg.textContent = '⚠️ ' + (e.message && e.message !== 'fail' ? e.message : 'No salió el recibo.');
+    }
+    b.disabled = false;
+  }
+
   async function accion(b){
     const ev = eventoDe(b);
     if(!ev || !ev.dinero) return;
+    if(b.dataset.din === 'recibo'){ mandarRecibo(b, ev); return; }
     const caja = b.closest('details') || tarjetaDe(b);
     const msg = caja.querySelector('.din-msg');
     const valor = (cls) => (caja.querySelector(cls) || {}).value || '';

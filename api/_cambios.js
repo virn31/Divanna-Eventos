@@ -11,7 +11,7 @@
 //   producción ya se había mandado, se le reenvía la lista actualizada.
 // - Con menos de 24 h para el evento el cambio va marcado como URGENTE.
 
-const { ROLES, COLABORADORES_TABLE, esDeSuGerencia, gerenciaDe: gerenciaColaborador } = require('./_sesion');
+const { ROLES, COLABORADORES_TABLE, esDeSuGerencia, gerenciaDe: gerenciaColaborador, adminSinFinanzas } = require('./_sesion');
 const { enviarPushEquipo } = require('./_push');
 const { enviarTelegramEquipo } = require('./_telegram');
 const { botonConfirmar } = require('./_eventos');
@@ -36,8 +36,9 @@ const fechaCorta = () => new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', 
 // La gerencia se filtra aquí con gerenciaDe (ver api/_sesion.js).
 async function gerenciaDe(eventoFields) {
   const data = await airtable(`${COLABORADORES_TABLE}?filterByFormula=${encodeURIComponent('{Activo}')}`);
-  const admins = data.records.filter(r => r.fields.Rol === ROLES.ADMIN).map(r => r.id);
-  const gerentes = data.records.filter(r => r.fields.Rol !== ROLES.ADMIN && esDeSuGerencia({ gerente: gerenciaColaborador(r.fields) }, eventoFields || {})).map(r => r.id);
+  // Admin sin finanzas: recibe como gerente (sin montos) de los dos negocios.
+  const admins = data.records.filter(r => r.fields.Rol === ROLES.ADMIN && !adminSinFinanzas(r.fields)).map(r => r.id);
+  const gerentes = data.records.filter(r => adminSinFinanzas(r.fields) || (r.fields.Rol !== ROLES.ADMIN && esDeSuGerencia({ gerente: gerenciaColaborador(r.fields) }, eventoFields || {}))).map(r => r.id);
   return { admins, gerentes };
 }
 

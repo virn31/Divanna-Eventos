@@ -235,7 +235,7 @@ module.exports = async (req, res) => {
 
     const [correoEnviado] = await Promise.all([
       enviarCorreoEquipo({ asunto: `📊 Balance semanal ${inicio} a ${fin}`, texto: detalleCompleto }),
-      enviarTelegramEquipo({ roles: [ROLES.ADMIN], texto: detalleCompleto }),
+      enviarTelegramEquipo({ roles: [ROLES.ADMIN], finanzas: true, texto: detalleCompleto }),
     ]);
 
     // Enviado_WhatsApp queda en false: el campo es histórico de cuando el

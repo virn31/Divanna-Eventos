@@ -587,7 +587,8 @@ async function enviar(colaborador, body) {
 async function avisarRevisores(negocio, texto, titulo) {
   // La gerencia se filtra aquí con gerenciaDe (ver api/_sesion.js).
   const data = await airtable(`${COLABORADORES_TABLE}?filterByFormula=${encodeURIComponent('{Activo}')}`).catch(() => ({ records: [] }));
-  const admins = data.records.filter(r => r.fields.Rol === ROLES.ADMIN).map(r => r.id);
+  // Admin sin finanzas (Sin_Finanzas) no recibe los reportes de dinero.
+  const admins = data.records.filter(r => r.fields.Rol === ROLES.ADMIN && !r.fields.Sin_Finanzas).map(r => r.id);
   const gerentes = data.records.filter(r => {
     if (r.fields.Rol === ROLES.ADMIN) return false;
     const g = gerenciaDe(r.fields);

@@ -3967,6 +3967,25 @@ const ENCARG = { id: 'recCOLAB000000004', fields: { Nombre: 'Ana', Rol: 'Encarga
     ok(anioAdmin.dias['2026-12-05'].total === 2 && !JSON.stringify(anioAdmin).includes('Mesas'), 'calendario año: el Admin ve los 2 y solo llegan conteos (sin servicios ni clientes)');
   }
 
+  // ---------- Admin sin finanzas (Gabriela): nada de dinero por Telegram, sí lo de gerente ----------
+  {
+    const T = require('../api/_telegram');
+    const S = require('../api/_sesion');
+    const gaby = { id: 'recCOLABGABY00001', fields: { Nombre: 'Gaby', Rol: 'Admin', Activo: true, Telegram_Chat_ID: '901', Sin_Finanzas: true } };
+    const diana = { id: 'recCOLABDIANA0001', fields: { Nombre: 'Diana', Rol: 'Admin', Activo: true, Telegram_Chat_ID: '900' } };
+    reset();
+    respuestas = [{ records: [diana, gaby] }];
+    await T.enviarTelegramEquipo({ roles: ['Admin'], finanzas: true, texto: 'cargo extra' });
+    const chats = telegram.filter(t => t.metodo === 'sendMessage').map(t => String(t.body.chat_id)).join();
+    ok(chats === '900', 'sin finanzas: un aviso de dinero solo le llega a Diana, no a Gaby');
+    reset();
+    respuestas = [{ records: [diana, gaby] }];
+    await T.enviarTelegramEquipo({ roles: ['Admin'], texto: 'pedido nuevo' });
+    ok(telegram.filter(t => t.metodo === 'sendMessage').length === 2, 'sin finanzas: los avisos que no son de dinero sí le llegan a Gaby');
+    ok(S.adminSinFinanzas(gaby.fields) && !S.adminSinFinanzas(diana.fields) && !S.adminSinFinanzas({ Rol: 'Lider de brigada', Sin_Finanzas: true }), 'sin finanzas: solo cuenta para Admin con la casilla');
+    reset();
+  }
+
   // ---------- Compras de insumos: la gerente, 7 y 2 días antes ----------
   {
     const { avisosCompras } = require('../api/_produccion');

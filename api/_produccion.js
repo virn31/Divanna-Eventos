@@ -194,7 +194,8 @@ const diasEntre = (desde, hasta) => Math.round((new Date(`${hasta}T12:00:00Z`) -
 const tipoCompras = (dias) => dias > DIAS_COMPRAS_FINAL ? `compras${DIAS_COMPRAS_SEMANA}` : `compras${DIAS_COMPRAS_FINAL}`;
 
 async function gerentesVasoMaiz() {
-  const formula = encodeURIComponent('AND({Activo}, OR({Gerente_Vaso_Maiz}, {Rol} = "Gerente El Vaso Maiz"))');
+  // También el Admin sin finanzas (Gabriela): recibe lo de gerente como Ángela.
+  const formula = encodeURIComponent('AND({Activo}, OR({Gerente_Vaso_Maiz}, {Rol} = "Gerente El Vaso Maiz", AND({Rol} = "Admin", {Sin_Finanzas})))');
   const data = await airtable(`${COLABORADORES_TABLE}?filterByFormula=${formula}`);
   return data.records.map(r => ({ id: r.id, nombre: String(r.fields.Nombre || '').trim().split(/\s+/)[0] || 'Ángela', chatId: r.fields.Telegram_Chat_ID || '' }));
 }

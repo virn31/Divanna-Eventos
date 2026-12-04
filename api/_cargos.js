@@ -167,6 +167,7 @@ async function agregarCargo(colaborador, body) {
   const f = evento.fields;
   await enviarTelegramEquipo({
     roles: [ROLES.ADMIN],
+    finanzas: true,
     texto: `🧾 Cargo extra en ${f.Folio_Evento || 'un evento'}: ${cantidad} × ${descripcion}${textoGravedad(gravedad)} = ${pesos(total)}${cargo.nota ? ` (${cargo.nota})` : ''}.`
       + `${sinPrecio ? ' ⚠️ Sin precio de reposición: el monto lo escribió quien lo anotó, revísalo.' : ''} Lo anotó ${cargo.por}. Total de cargos extra: ${pesos(cargosExtraTotal)}.`,
   }).catch(err => console.error('No se pudo avisar el cargo extra:', err.message));
@@ -185,7 +186,7 @@ async function quitarCargo(colaborador, body) {
   if (colaborador.rol !== ROLES.ADMIN && cargo.porId !== colaborador.id) return { error: 'Solo quien lo anotó o Diana lo pueden quitar.', codigo: 403 };
   const cargosExtraTotal = await guardarCargos(evento.id, cargos.filter(c => c.id !== cargo.id));
   if (colaborador.rol !== ROLES.ADMIN) {
-    await enviarTelegramEquipo({ roles: [ROLES.ADMIN], texto: `↩️ ${colaborador.nombre} quitó el cargo extra de ${evento.fields.Folio_Evento || 'un evento'}: ${cargo.cantidad} × ${cargo.descripcion} (${pesos(cargo.total)}).` })
+    await enviarTelegramEquipo({ roles: [ROLES.ADMIN], finanzas: true, texto: `↩️ ${colaborador.nombre} quitó el cargo extra de ${evento.fields.Folio_Evento || 'un evento'}: ${cargo.cantidad} × ${cargo.descripcion} (${pesos(cargo.total)}).` })
       .catch(err => console.error('No se pudo avisar que se quitó el cargo:', err.message));
   }
   return { ok: true, cargosExtraTotal };
@@ -244,6 +245,7 @@ async function cerrarLote(colaborador, eventoId, lote, registrar) {
   const cargosExtraTotal = await guardarCargos(evento.id, [...todos.filter(c => c.lote !== lote || !c.pendiente), ...confirmados]);
   await enviarTelegramEquipo({
     roles: [ROLES.ADMIN],
+    finanzas: true,
     texto: `🧾 Daños y faltantes en ${folio} (los anotó ${suyos[0].por} con DiMa):
 ${textoLote(folio, confirmados)}
 Total de cargos extra del evento: ${pesos(cargosExtraTotal)}.`

@@ -14,7 +14,7 @@
 // Estado = Cerrado (así el semáforo, producción y staff lo dejan fuera solos).
 
 const { google } = require('googleapis');
-const { ROLES, COLABORADORES_TABLE, esVasoMaiz, GERENCIAS, gerenciaDe, esDeSuGerencia, eventoDeGerencia, ocultoParaGerente, negocioDeGerencia, NOMBRE_GERENCIA } = require('./_sesion');
+const { ROLES, COLABORADORES_TABLE, esVasoMaiz, GERENCIAS, gerenciaDe, esDeSuGerencia, eventoDeGerencia, ocultoParaGerente, negocioDeGerencia, NOMBRE_GERENCIA, adminSinFinanzas } = require('./_sesion');
 const { enviarPushEquipo } = require('./_push');
 const { enviarTelegram, enviarTelegramEquipo } = require('./_telegram');
 const { botonConfirmar } = require('./_eventos');
@@ -339,7 +339,7 @@ async function equipoDe(eventoId, f) {
   colaboradores.forEach(c => {
     if ((c.fields.Brigada || []).some(b => brigadas.includes(b))) ids.add(c.id);
     const g = gerenciaDe(c.fields);
-    if (g && eventoDeGerencia(g, f)) ids.add(c.id);
+    if ((g && eventoDeGerencia(g, f)) || adminSinFinanzas(c.fields)) ids.add(c.id);
   });
   staff.filter(s => (s.fields.Evento || [])[0] === eventoId).forEach(s => ids.add((s.fields.Colaborador || [])[0]));
   // Diana y Víctor: se les avisa cuando mueve o cancela alguien que no es Admin (líder o gerente).
@@ -579,6 +579,7 @@ async function avisarEventoNuevo(colaborador, f) {
     const gente = await todas(`${COLABORADORES_TABLE}?filterByFormula=${encodeURIComponent('{Activo}')}`);
     const ids = gente.filter(c => {
       if (colaborador && c.id === colaborador.id) return false;
+      if (adminSinFinanzas(c.fields)) return true; // Gabriela: como gerente de los dos negocios
       const g = gerenciaDe(c.fields);
       if (!g || !eventoDeGerencia(g, f)) return false;
       return !ocultoParaGerente({ id: c.id, rol: ROLES.LIDER, gerente: g }, f);
