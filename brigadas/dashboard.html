@@ -1156,7 +1156,7 @@
         <select class="ed-zona" data-orig="${esc(item.zona || '')}">${[['', 'Por definir'], ['Norte', 'Norte'], ['Sur', 'Sur']].map(([v, t]) => `<option value="${v}" ${(item.zona || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <div class="ag-label" style="font-weight:400;">Si no la cambias y cambias la colonia, se vuelve a sacar sola.</div>
         <div class="agenda-grid">
-          <div><label class="ag-label">Fecha</label><input type="date" class="ed-fecha" value="${esc(String(item.fecha || '').slice(0, 10))}"></div>
+          <div><label class="ag-label">Fecha</label>${FechaDMA.campo('ed-fecha', item.fecha)}</div>
           <div><label class="ag-label">Invitados</label><input type="number" class="ed-invitados" min="1" step="1" inputmode="numeric" value="${item.invitados ? esc(item.invitados) : ''}"></div>
         </div>
         <label class="ag-label"><input type="checkbox" class="ed-fuera" ${item.fueraDeCiudad ? 'checked' : ''}> Fuera de la ciudad</label>
@@ -1185,8 +1185,8 @@
     const caja = btn.closest('.editar');
     const msg = caja.querySelector('.ed-msg');
     const v = sel => caja.querySelector(sel).value.trim();
-    const fecha = v('.ed-fecha');
-    if(!fecha){ msg.textContent = 'Falta la fecha.'; return; }
+    const fecha = FechaDMA.leer(caja.querySelector('.ed-fecha'));
+    if(!fecha){ msg.textContent = fecha === null ? '⚠️ La fecha no es válida. Escríbela como día/mes/año, ej. 06/12/26.' : 'Falta la fecha.'; return; }
     btn.disabled = true;
     msg.textContent = 'Guardando…';
     try {
