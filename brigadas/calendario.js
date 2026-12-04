@@ -12,6 +12,48 @@
 // 🚚 Logística (segunda pestaña, api/_logistica.js): entregas y recolecciones de Divanna y
 // los servicios de El Vaso Maíz por día y por vehículo. Todos la ven; editan Diana y Víctor
 // (todo), Ángela (El Vaso Maíz) y Eden (Divanna). Casa Isabella no entra (lugar fijo).
+// Fechas dd/mm/aa en las correcciones de eventos (Víctor 2026-12-03): el selector de fecha
+// del navegador sale como mes/día/año si el Chrome está en inglés y causó errores. Campo de
+// texto con diagonales automáticas y, abajo, la fecha en letra para confirmar.
+// Uso: FechaDMA.campo('ed-fecha', '2026-12-06') pinta el campo; FechaDMA.leer(input) → '2026-12-06',
+// '' si está vacío o null si no es una fecha real.
+window.FechaDMA = (function(){
+  const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const aDMA = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${m[3]}/${m[2]}/${m[1].slice(2)}` : ''; };
+  function aISO(texto){
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(String(texto || '').trim());
+    if(!m) return null;
+    const a = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]), mes = Number(m[2]), d = Number(m[1]);
+    const f = new Date(Date.UTC(a, mes - 1, d));
+    if(f.getUTCFullYear() !== a || f.getUTCMonth() !== mes - 1 || f.getUTCDate() !== d) return null; // 31/02, 13/13…
+    return `${a}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  function enLetra(iso){
+    const [a, mes, d] = iso.split('-').map(Number);
+    return `${DIAS[new Date(Date.UTC(a, mes - 1, d)).getUTCDay()]} ${d} de ${MESES[mes - 1]} de ${a}`;
+  }
+  const campo = (clase, iso) => `<input type="text" class="${clase}" data-fecha-dma inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" value="${aDMA(iso)}"><small class="fecha-dma-txt" style="display:block;opacity:.8;">${iso && aISO(aDMA(iso)) ? '📅 ' + enLetra(iso.slice(0, 10)) : 'Día / mes / año, ej. 06/12/26'}</small>`;
+  function leer(input){
+    const t = input ? input.value.trim() : '';
+    return t ? aISO(t) : '';
+  }
+  // Pone las diagonales mientras se escribe y actualiza la fecha en letra.
+  document.addEventListener('input', ev => {
+    const inp = ev.target;
+    if(!inp.matches || !inp.matches('[data-fecha-dma]')) return;
+    if(ev.inputType && !ev.inputType.startsWith('delete')){
+      const dig = inp.value.replace(/\D/g, '').slice(0, 8);
+      inp.value = dig.length > 4 ? `${dig.slice(0, 2)}/${dig.slice(2, 4)}/${dig.slice(4)}` : dig.length > 2 ? `${dig.slice(0, 2)}/${dig.slice(2)}` : dig;
+    }
+    const txt = inp.nextElementSibling && inp.nextElementSibling.classList.contains('fecha-dma-txt') ? inp.nextElementSibling : null;
+    if(!txt) return;
+    const iso = aISO(inp.value);
+    txt.textContent = iso ? '📅 ' + enLetra(iso) : (inp.value.length >= 8 ? '⚠️ Esa fecha no existe. Usa día/mes/año, ej. 06/12/26' : 'Día / mes / año, ej. 06/12/26');
+  });
+  return { campo, leer, aDMA, aISO, enLetra };
+})();
+
 window.DimaCalendario = (function(){
   const COLOR = { 'Divanna Eventos': '#3987e5', 'El Vaso Maiz': '#d95926' };
   const NOMBRE = { 'Divanna Eventos': 'Divanna', 'El Vaso Maiz': 'El Vaso Maíz', 'Ambos': 'los dos negocios' };
@@ -22,6 +64,8 @@ window.DimaCalendario = (function(){
   let escala = 'mes', anio = null, anioDatos = null;
   // Pestaña activa y estado de Logística.
   let vista = 'mes', logDesde = null, logDias = 1, logFiltro = null, logAgrupar = 'hora', logDatos = null;
+  // Zona de Culiacán (Norte/Sur del río, Víctor 2026-12-03): filtro de Logística.
+  let logZona = 'todas';
 
   const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mazatlan' }).format(new Date());
   const textoDia = (f) => { const d = new Date(`${f}T12:00:00Z`); return `${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; };
@@ -167,7 +211,7 @@ window.DimaCalendario = (function(){
         <div class="log-cuerpo">
         <div><span class="log-tipo" style="color:${COLOR[m.negocio] || 'inherit'};">${e(tipo)}</span>${m.hecho ? ' · ✅ hecho' : ''}</div>
         <div><b>${e(m.folio)}</b><small>${quienHizo(m)}</small> · ${e(NOMBRE[m.negocio] || m.negocio)}${m.horaEvento ? ` · <small>evento ${e(m.horaEvento)}</small>` : ''}${m.invitados ? ` · <small>👥 ${e(m.invitados)}</small>` : ''}</div>
-        <div><small>📍 ${mapa ? `<a href="${e(mapa)}" target="_blank" rel="noopener">${e(m.ubicacion)}</a>` : 'ubicación por confirmar'}</small></div>
+        <div><small>📍 ${mapa ? `<a href="${e(mapa)}" target="_blank" rel="noopener">${e(m.ubicacion)}</a>` : 'ubicación por confirmar'} · <b>🧭 ${m.zona ? e(m.zona) : 'zona por definir'}</b></small></div>
         <div><small>🚗 ${m.vehiculo ? `<b>${e(m.vehiculo)}</b> · ${e(m.brigada)}` : (m.brigada ? e(m.brigada) : 'sin vehículo')}${m.estatus ? ` · ${e(m.estatus)}` : ''}</small></div>
         ${m.clienteNombre || tel ? `<div><small>👤 ${e(m.clienteNombre || 'Cliente')}${tel ? ` · 📞 <a href="tel:${e(tel)}">${e(m.clienteTelefono)}</a>` : ''}</small></div>` : ''}
         ${m.notas ? `<div><small>📝 ${e(m.notas)}</small></div>` : ''}
@@ -181,7 +225,7 @@ window.DimaCalendario = (function(){
   function pintarLog(){
     const e = o.esc, d = logDatos;
     const manana = sumarDias(d.hoy, 1);
-    const movs = d.movimientos.filter(m => logFiltro === 'todos' || m.negocio === logFiltro);
+    const movs = d.movimientos.filter(m => (logFiltro === 'todos' || m.negocio === logFiltro) && (logZona === 'todas' || (m.zona || '') === (logZona === 'sin' ? '' : logZona)));
     const pendientes = movs.filter(m => (m.avisos || []).length).length;
     const entregas = movs.filter(m => m.tipo === 'entrega').length;
     const porDia = {};
@@ -194,6 +238,12 @@ window.DimaCalendario = (function(){
         porDia[f].forEach(m => { const k = m.vehiculo || m.brigada || 'Sin vehículo'; (grupos[k] = grupos[k] || []).push(m); });
         Object.keys(grupos).sort((a, b) => (a === 'Sin vehículo') - (b === 'Sin vehículo') || a.localeCompare(b))
           .forEach(k => { lista += `<div class="log-grupo">🚗 ${e(k)} (${grupos[k].length})</div>${grupos[k].map(tarjetaMov).join('')}`; });
+      } else if(logAgrupar === 'zona'){
+        // Norte, Sur y al final los que no tienen zona (se marca en ✏️ Editar del dashboard).
+        const grupos = { Norte: [], Sur: [], '': [] };
+        porDia[f].forEach(m => grupos[m.zona || ''].push(m));
+        Object.entries(grupos).filter(([, g]) => g.length)
+          .forEach(([k, g]) => { lista += `<div class="log-grupo">🧭 ${k ? e(k) : 'Zona por definir'} (${g.length})</div>${g.map(tarjetaMov).join('')}`; });
       } else lista += porDia[f].map(tarjetaMov).join('');
     });
     const chip = (accion, valor, texto, on) => `<button data-cal="${accion}" data-v="${e(valor)}" class="${on ? 'on' : ''}">${texto}</button>`;
@@ -205,7 +255,10 @@ window.DimaCalendario = (function(){
       </div>
       <div class="log-chips">
         ${chip('log-filtro', 'todos', 'Todos', logFiltro === 'todos')}${chip('log-filtro', 'Divanna Eventos', 'Divanna', logFiltro === 'Divanna Eventos')}${chip('log-filtro', 'El Vaso Maiz', 'El Vaso Maíz', logFiltro === 'El Vaso Maiz')}
-        <span style="flex:1"></span>${chip('log-agrupar', 'hora', '🕒 Por hora', logAgrupar === 'hora')}${chip('log-agrupar', 'vehiculo', '🚗 Por vehículo', logAgrupar === 'vehiculo')}
+        <span style="flex:1"></span>${chip('log-agrupar', 'hora', '🕒 Por hora', logAgrupar === 'hora')}${chip('log-agrupar', 'vehiculo', '🚗 Por vehículo', logAgrupar === 'vehiculo')}${chip('log-agrupar', 'zona', '🧭 Por zona', logAgrupar === 'zona')}
+      </div>
+      <div class="log-chips">
+        ${chip('log-zona', 'todas', 'Toda la ciudad', logZona === 'todas')}${chip('log-zona', 'Norte', '🧭 Norte', logZona === 'Norte')}${chip('log-zona', 'Sur', '🧭 Sur', logZona === 'Sur')}${d.movimientos.some(m => !m.zona) ? chip('log-zona', 'sin', 'Sin zona', logZona === 'sin') : ''}
       </div>
       <div class="log-res">${logDias === 1 ? `<b style="color:var(--paper);">${e(mayuscula(textoDia(logDesde)))}</b> · ` : ''}${plural(movs.length, 'movimiento', 'movimientos')} · ${plural(entregas, 'salida', 'salidas')} · ${plural(movs.length - entregas, 'recolección', 'recolecciones')}${pendientes ? ` · <span style="color:#e6a23c;">⚠️ ${pendientes} por revisar</span>` : ''}</div>
       ${lista || `<div class="cal-sub" style="margin-top:14px;">No hay entregas ni recolecciones ${logDias === 1 ? 'este día' : 'en estos días'}${logFiltro !== 'todos' ? ' de ' + e(NOMBRE[logFiltro]) : ''}.</div>`}
@@ -219,7 +272,7 @@ window.DimaCalendario = (function(){
       <label class="cal-sub">${m.negocio === 'El Vaso Maiz' ? 'Hora de llegada del staff' : 'Hora de llegada a entregar'}${m.horaEvento ? ` (el evento empieza ${e(m.horaEvento)})` : ''} <input type="time" class="log-entrega" value="${e(m.entregaHora)}"></label>
       ${m.variasBrigadas ? `<div class="cal-sub">🚗 ${e(m.vehiculo || 'Sin vehículo')} · ${e(m.brigada)} (varias brigadas: se cambian en 👷 Asignar)</div>` : `<label class="cal-sub">Vehículo <select class="log-vehiculo"><option value="">Sin vehículo</option>${d.vehiculos.map(v => `<option value="${e(v.id)}" ${v.id === m.brigadaId ? 'selected' : ''}>${e(v.vehiculo || 'Sin vehículo')} · ${e(v.nombre)}</option>`).join('')}</select></label>`}
       ${conRecoleccion ? `
-      <label class="cal-sub">Día de recolección <input type="date" class="log-rec-fecha" min="${e(m.fechaEvento)}" value="${e(m.recoleccionFecha)}"></label>
+      <label class="cal-sub">Día de recolección ${FechaDMA.campo('log-rec-fecha', m.recoleccionFecha)}</label>
       <label class="cal-sub">Hora de recolección <input type="time" class="log-rec-hora" value="${e(m.recoleccionHora)}"></label>` : ''}
       <label class="cal-sub">Notas para el traslado <textarea class="log-notas" maxlength="1500" placeholder="Acceso, quién recibe, referencias, qué llevar">${e(m.notas)}</textarea></label>
       <button data-cal="log-guardar">Guardar y avisar al equipo</button><div class="cal-msg"></div></div>`;
@@ -230,6 +283,7 @@ window.DimaCalendario = (function(){
     if(accion === 'log-rango'){ const v = b.dataset.v; logDesde = v === 'manana' ? sumarDias(logDatos.hoy, 1) : logDatos.hoy; logDias = v === 'semana' ? 7 : 1; cargarLog(); return; }
     if(accion === 'log-filtro'){ logFiltro = b.dataset.v; pintarLog(); return; }
     if(accion === 'log-agrupar'){ logAgrupar = b.dataset.v; pintarLog(); return; }
+    if(accion === 'log-zona'){ logZona = b.dataset.v; pintarLog(); return; }
     const tarjeta = b.closest('.log-mov');
     const m = tarjeta && logDatos.movimientos.find(x => x.eventoId === tarjeta.dataset.mov && x.tipo === tarjeta.dataset.tipo);
     if(!m) return;
@@ -240,7 +294,12 @@ window.DimaCalendario = (function(){
       const msg = zona.querySelector('.cal-msg');
       const cuerpo = { accion: 'logistica_guardar', eventoId: m.eventoId,
         entregaHora: zona.querySelector('.log-entrega').value, brigadaId: zona.querySelector('.log-vehiculo') ? zona.querySelector('.log-vehiculo').value : undefined, notas: zona.querySelector('.log-notas').value };
-      if(zona.querySelector('.log-rec-fecha')){ cuerpo.recoleccionFecha = zona.querySelector('.log-rec-fecha').value; cuerpo.recoleccionHora = zona.querySelector('.log-rec-hora').value; }
+      if(zona.querySelector('.log-rec-fecha')){
+        const rec = FechaDMA.leer(zona.querySelector('.log-rec-fecha'));
+        if(rec === null){ msg.textContent = '⚠️ El día de recolección no es una fecha válida (dd/mm/aa).'; return; }
+        if(rec && m.fechaEvento && rec < m.fechaEvento){ msg.textContent = '⚠️ La recolección no puede ser antes del evento.'; return; }
+        cuerpo.recoleccionFecha = rec; cuerpo.recoleccionHora = zona.querySelector('.log-rec-hora').value;
+      }
       b.disabled = true;
       msg.textContent = 'Guardando…';
       try {
@@ -697,7 +756,7 @@ window.DimaCalendario = (function(){
     }
     if(accion === 'editar'){
       zona.innerHTML = `<div class="cal-form">
-        <label class="cal-sub">Fecha <input type="date" class="cal-fecha" min="${hoy()}" value="${e(evento.fecha)}"></label>
+        <label class="cal-sub">Fecha ${FechaDMA.campo('cal-fecha', evento.fecha)}</label>
         <label class="cal-sub">Hora de inicio <input type="time" class="cal-hora" value="${e(evento.hora)}"></label>
         <label class="cal-sub">Horas de servicio <input type="number" class="cal-horas" min="1" max="12" step="0.5" value="${e(evento.horasServicio || '')}"></label>
         <button data-cal="guardar">Guardar y avisar al equipo</button><div class="cal-msg"></div></div>`;
@@ -724,7 +783,9 @@ window.DimaCalendario = (function(){
     try {
       let d;
       if(accion === 'guardar'){
-        d = await post({ accion: 'calendario_mover', eventoId: evento.id, fecha: zona.querySelector('.cal-fecha').value, hora: zona.querySelector('.cal-hora').value, horasServicio: zona.querySelector('.cal-horas').value });
+        const nueva = FechaDMA.leer(zona.querySelector('.cal-fecha'));
+        if(!nueva || nueva < hoy()) throw new Error(nueva === null || nueva === '' ? 'La fecha no es válida. Escríbela como día/mes/año, ej. 06/12/26.' : 'La fecha ya pasó.');
+        d = await post({ accion: 'calendario_mover', eventoId: evento.id, fecha: nueva, hora: zona.querySelector('.cal-hora').value, horasServicio: zona.querySelector('.cal-horas').value });
       } else if(accion === 'cancelar'){
         d = await post({ accion: 'calendario_cancelar', eventoId: evento.id, motivo: zona.querySelector('.cal-motivo').value });
       } else if(accion === 'bloquear'){

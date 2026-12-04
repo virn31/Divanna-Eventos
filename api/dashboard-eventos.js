@@ -38,6 +38,7 @@ const { enviarTelegramEquipo, esSinSaldo, avisarSinSaldo, MENSAJE_SIN_SALDO_EQUI
 const { botonConfirmar } = require('./_eventos');
 const { enTemporadaAlta } = require('./_temporada');
 const { tieneDescuento, conDescuento, redondo } = require('./_decorador');
+const { zonaDe } = require('./_zonas');
 const { origenDePersona, paternidad } = require('./_origen');
 const { normalizarProductos, leerProductos, resumenManteles, infoManteles, catalogoParaDashboard, normalizarArticulos, leerArticulos, inventarioRequerido, coberturaArticulos, textoPorAsignar } = require('./_productos');
 const { camposAgenda, HORAS_RESPUESTA } = require('./_pedidos');
@@ -172,6 +173,14 @@ async function editarEvento(eventoId, f, body, colaborador) {
   }
   const ubicacion = TEXTO(body.ubicacion, 500);
   if (ubicacion !== undefined) evento.Ubicacion = ubicacion;
+  // Zona Norte/Sur: la que marquen a mano ('' = por definir); si no la marcan y cambió
+  // la ubicación, se vuelve a sacar de la colonia o del mapa (api/_zonas.js).
+  if (body.zona !== undefined) {
+    if (!['Norte', 'Sur', ''].includes(body.zona)) return { error: 'Zona inválida' };
+    evento.Zona = body.zona || null;
+  } else if (ubicacion !== undefined && ubicacion !== (f.Ubicacion || '')) {
+    evento.Zona = (await zonaDe(ubicacion)) || null;
+  }
   if (body.fecha !== undefined) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(body.fecha || '')) return { error: 'Fecha inválida' };
     evento.Fecha_Evento = body.fecha;
@@ -765,6 +774,7 @@ module.exports = async (req, res) => {
         negocio: r.fields.Negocio || '',
         fecha: r.fields.Fecha_Evento || '',
         ubicacion: r.fields.Ubicacion || '',
+        zona: r.fields.Zona || '',
         invitados: r.fields.Invitados || null,
         // Qué lleva: el ✏️ Editar lo muestra para corregirlo (antes llegaba vacío).
         servicios: r.fields.Servicios_Solicitados || '',
@@ -827,6 +837,7 @@ module.exports = async (req, res) => {
         negocio: r.fields.Negocio || '',
         fecha: r.fields.Fecha_Evento || '',
         ubicacion: r.fields.Ubicacion || '',
+        zona: r.fields.Zona || '',
         invitados: r.fields.Invitados || null,
         servicios: r.fields.Servicios_Solicitados || '',
         montoEstimado: r.fields.Monto_Estimado_IA || null,

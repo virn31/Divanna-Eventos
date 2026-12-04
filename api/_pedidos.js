@@ -14,6 +14,7 @@ const { ORIGENES } = require('./_origen');
 const { actualizarNotaColores } = require('./_colores');
 const { esDecorador, tieneDescuento, conDescuento, MARCA_DECORADOR } = require('./_decorador');
 const { revisarDisponibilidad, textoDisponibilidad, camposDisponibilidad } = require('./_agenda');
+const { zonaDe } = require('./_zonas');
 
 // Plazo que DiMa le promete al cliente para confirmar su cotización.
 const HORAS_RESPUESTA = 12;
@@ -192,6 +193,9 @@ async function crearPedido(datos, { origen, notasExtra = '' }) {
   };
   if (NEGOCIOS_VALIDOS.includes(datos.negocio)) eventoFields.Negocio = datos.negocio;
   if (datos.ubicacion) eventoFields.Ubicacion = datos.ubicacion;
+  // Zona Norte/Sur para logística (api/_zonas.js); si no se sabe, queda por definir.
+  const zona = datos.ubicacion ? await zonaDe(datos.ubicacion) : null;
+  if (zona) eventoFields.Zona = zona;
   if (datos.invitados > 0 && datos.invitados < 100000) eventoFields.Invitados = datos.invitados;
   if (montoValido) eventoFields.Monto_Estimado_IA = datos.montoEstimado;
   if (datos.fueraDeCiudad) eventoFields.Fuera_De_Ciudad = true;

@@ -674,3 +674,8 @@ Nuevo campo `Instrucciones_Equipo` por evento: DiMa guarda lo que el cliente ind
 
 **Decisión:** en 🗓️ Eventos, caja para buscar por nombre del cliente, número de evento o teléfono (sin acentos; filtra pedidos y eventos ya pintados; los cerrados no salen). El botón 🧾 Mandar recibo también está en la ficha (💰 Dinero) para los Admin, no solo en el calendario.
 **Por qué:** Víctor lo pidió; Gabriela no encontraba el botón de recibo.
+
+## 2026-12-03 — Zonas Norte/Sur para logística
+- **Decisión:** Culiacán se divide en 2 zonas por los ríos Tamazula y Culiacán (arriba = Norte, abajo = Sur). Campo `EVENTOS.Zona`. Se deduce sola de la colonia (`api/_zonas.js`: colonias de OpenStreetMap + sectores del plano IMPLAN M-01 2010 + alias); si no se reconoce, el mapa (Nominatim) y si tampoco, queda "por definir" y se marca a mano en ✏️ Editar. DiMa pregunta norte/sur/oriente/poniente solo si el cliente no sabe la colonia.
+- **Por qué:** organizar las salidas de entrega y recolección por lado de la ciudad (lo pidió Víctor).
+- **Alternativa descartada:** 4 zonas (oriente/poniente) y una línea recta por avenida; los ríos son la barrera real para el tráfico.

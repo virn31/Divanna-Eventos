@@ -518,7 +518,7 @@
         <label class="ed-label">Ubicación / dirección del evento</label>
         <textarea class="ed-ubicacion" maxlength="500" rows="2">${esc(ev.ubicacion)}</textarea>
         <label class="ed-label">Fecha</label>
-        <input type="date" class="ed-fecha" value="${esc(String(ev.fecha || '').slice(0, 10))}">
+        ${FechaDMA.campo('ed-fecha', ev.fecha)}
         <label class="ed-label">Invitados</label>
         <input type="number" class="ed-invitados" min="1" step="1" inputmode="numeric" value="${ev.invitados ? esc(ev.invitados) : ''}">
         <label><input type="checkbox" class="ed-fuera" ${ev.fueraDeCiudad ? 'checked' : ''}> Fuera de la ciudad</label>
@@ -534,7 +534,8 @@
     const caja = btn.closest('.editar-box');
     const msg = caja.querySelector('.ed-msg');
     const v = sel => caja.querySelector(sel).value.trim();
-    if(!v('.ed-fecha')){ msg.textContent = 'Falta la fecha.'; return; }
+    const fechaEd = FechaDMA.leer(caja.querySelector('.ed-fecha'));
+    if(!fechaEd){ msg.textContent = fechaEd === null ? '⚠️ La fecha no es válida. Escríbela como día/mes/año, ej. 06/12/26.' : 'Falta la fecha.'; return; }
     btn.disabled = true;
     msg.textContent = 'Guardando…';
     try {
@@ -544,7 +545,7 @@
         body: JSON.stringify({
           eventoId: btn.dataset.evento, accion: 'editar',
           clienteNombre: v('.ed-nombre'), clienteTelefono: v('.ed-tel'), clienteEmail: v('.ed-email'),
-          ubicacion: v('.ed-ubicacion'), fecha: v('.ed-fecha'), invitados: v('.ed-invitados'),
+          ubicacion: v('.ed-ubicacion'), fecha: fechaEd, invitados: v('.ed-invitados'),
           fueraDeCiudad: caja.querySelector('.ed-fuera').checked,
           servicios: caja.querySelector('.ed-servicios').value,
           avisarEquipo: caja.querySelector('.ed-avisar').checked,

@@ -99,6 +99,7 @@ function movimientosDe(r, brigadas) {
     ...paternidad(f),
     negocio,
     ubicacion: f.Ubicacion || '',
+    zona: f.Zona || '', // Norte/Sur del río (api/_zonas.js); '' = por definir
     invitados: f.Invitados || null,
     horaEvento: f.Hora_Inicio || '',
     fechaEvento: f.Fecha_Evento,
