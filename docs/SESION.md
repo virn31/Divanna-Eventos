@@ -28,7 +28,9 @@ Víctor dice **"cerrar"** al terminar el día y **"continuar"** al día siguient
 
 ## Estado
 
-**Actualizado:** 2026-12-03 (noche) · **Rama de Estado:** `main` · **Producción:** `main` en `31c8a65`, caché de la app v55. **728 pruebas pasan.**
+**Actualizado:** 2026-12-03 (noche) · **Rama de Estado:** `main` · **Producción:** `main` en `4454099`, caché de la app v56. **732 pruebas pasan.**
+
+- **Cambios de último momento** (publicado): cualquiera de la brigada del evento anota en la app "🔄 El cliente cambió algo" (texto libre). Se guarda en `EVENTOS.Cambios_Ultima_Hora` (fldYLp04sA5dOIVJX) y avisa por Telegram a Diana y Víctor ("💲 revisa si cambia el cobro"), gerente y equipo. Se ve en la app, la ficha del dashboard y Logística. No toca la lista de carga ni el inventario. Pendiente: que una brigada lo use una vez y confirmar que llega el Telegram.
 
 **Hecho el 2026-12-03 (segunda parte), publicado y verificado en producción:**
 - **Zonas Norte/Sur** (decisión en `docs/decisiones.md`): divide el Tamazula + Río Culiacán. Campo `EVENTOS.Zona` (fldrU0yZeXahDNKVI). `api/_zonas.js` la deduce de la colonia (colonias de OpenStreetMap en `api/_zonas-datos.json` + sectores del plano IMPLAN M-01 que mandó Víctor + alias como Casa Isabella = Sur); si no, por el mapa; si no, "por definir". Se pone sola al crear pedido/capturar/cambiar ubicación; se corrige en ✏️ Editar del dashboard. Logística: 🧭 en cada movimiento, filtro Norte/Sur/Sin zona y "🧭 Por zona". DiMa pregunta norte/sur/oriente/poniente si el cliente no sabe la colonia.
