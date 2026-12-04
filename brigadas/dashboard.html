@@ -915,10 +915,10 @@
       const colorCss = `var(${visual.color})`;
 
       html += `
-        <div class="evento-row ${claseFila} ${fichasAbiertas.has(ev.id) ? 'abierta' : ''}" style="border-left-color:${colorCss};" data-din-ev="${esc(ev.id)}" data-buscar="${esc(textoBuscable(ev.folio, ev.clienteNombre, ev.dinero && ev.dinero.cliente, ev.clienteTelefono))}">
+        <div class="evento-row ${claseFila} ${fichasAbiertas.has(ev.id) ? 'abierta' : ''}" style="border-left-color:${colorCss};" data-din-ev="${esc(ev.id)}" data-buscar="${esc(textoBuscable(ev.folio, ev.clienteNombre, ev.dinero && ev.dinero.cliente, ev.clienteTelefono, ev.zona))}">
           <button type="button" class="ev-ficha" data-ficha="${esc(ev.id)}" aria-expanded="${fichasAbiertas.has(ev.id)}">
             <span class="ficha-fila"><span class="badge" style="background:color-mix(in srgb, ${colorCss} 22%, transparent); color:${colorCss};">${visual.icon} ${esc(ev.estatusLogistico)}</span><span class="event-folio">${esc(ev.folio)}${quienHizo(ev)}</span>${[ev.emergencia ? '🆘' : '', ev.zonaAlertaSeguridad ? '⚠️' : '', ev.retraso ? '🚦' : '', ev.cambioCliente && ev.cambioCliente.estado === 'pendiente' ? '✏️' : '', ev.disponibilidad && ev.disponibilidad.nivel === 'rojo' ? '🔴' : ev.disponibilidad && ev.disponibilidad.nivel === 'amarillo' ? '🟡' : ''].filter(Boolean).map(x => `<span class="ficha-avisos">${x}</span>`).join('')}</span>
-            <span class="ficha-lugar">${esc(ev.ubicacion || 'Ubicación por confirmar')}</span>
+            <span class="ficha-lugar">${esc(ev.ubicacion || 'Ubicación por confirmar')} · ${ev.zona ? `🧭 ${esc(ev.zona)}` : '🧭 zona por definir'}</span>
             <span class="ficha-sub">${formatFecha(ev.fecha)}${ev.horaInicio ? ' · 🕒 ' + esc(ev.horaInicio) : ''} · ${esc(ev.negocio || '')} · 👷 ${esc(ev.brigadaNombre)}${ev.dinero && ev.dinero.cliente ? ' · 👤 ' + esc(ev.dinero.cliente) : ''}</span>
             <span class="ficha-fila">${DimaDinero.etiqueta(ev.dinero)}<span class="ficha-flecha">${fichasAbiertas.has(ev.id) ? 'Cerrar ▴' : 'Ver todo ▾'}</span></span>
           </button>
@@ -1152,6 +1152,9 @@
         <input type="email" class="ed-email" maxlength="200" value="${esc(item.clienteEmail)}">
         <label class="ag-label">Ubicación / dirección del evento</label>
         <textarea class="ed-ubicacion" maxlength="500" placeholder="Calle, número, colonia, salón…">${esc(item.ubicacion)}</textarea>
+        <label class="ag-label">🧭 Zona (norte o sur del río)</label>
+        <select class="ed-zona" data-orig="${esc(item.zona || '')}">${[['', 'Por definir'], ['Norte', 'Norte'], ['Sur', 'Sur']].map(([v, t]) => `<option value="${v}" ${(item.zona || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <div class="ag-label" style="font-weight:400;">Si no la cambias y cambias la colonia, se vuelve a sacar sola.</div>
         <div class="agenda-grid">
           <div><label class="ag-label">Fecha</label><input type="date" class="ed-fecha" value="${esc(String(item.fecha || '').slice(0, 10))}"></div>
           <div><label class="ag-label">Invitados</label><input type="number" class="ed-invitados" min="1" step="1" inputmode="numeric" value="${item.invitados ? esc(item.invitados) : ''}"></div>
@@ -1194,6 +1197,8 @@
           eventoId: btn.dataset.id, accion: 'editar',
           clienteNombre: v('.ed-nombre'), clienteTelefono: v('.ed-tel'), clienteEmail: v('.ed-email'),
           ubicacion: v('.ed-ubicacion'), fecha, invitados: v('.ed-invitados'),
+          // La zona solo se manda si la cambiaron a mano.
+          ...(caja.querySelector('.ed-zona') && caja.querySelector('.ed-zona').value !== caja.querySelector('.ed-zona').dataset.orig ? { zona: caja.querySelector('.ed-zona').value } : {}),
           fueraDeCiudad: caja.querySelector('.ed-fuera').checked,
           servicios: caja.querySelector('.ed-servicios').value,
           ...(caja.querySelector('.ed-monto') ? { monto: v('.ed-monto') } : {}),
@@ -1234,11 +1239,11 @@
     const conteo = ['verde', 'amarillo', 'rojo'].filter(n => cuenta(n)).map(n => `${SEMAFORO[n].icono} ${cuenta(n)}`).join(' · ');
     pedidosContent.innerHTML = `<h2 class="section-title">🎉 Pedidos por cotizar (${pedidos.length})${conteo ? ' · ' + conteo : ''}</h2>` +
       pedidos.map(p => `
-        <div class="pedido-card" data-id="${esc(p.id)}" data-buscar="${esc(textoBuscable(p.folio, p.clienteNombre, p.clienteTelefono))}">
+        <div class="pedido-card" data-id="${esc(p.id)}" data-buscar="${esc(textoBuscable(p.folio, p.clienteNombre, p.clienteTelefono, p.zona))}">
           <div class="evento-top">
             <div>
               <h3>${esc(p.clienteNombre || 'Cliente')} · ${esc(p.folio)}${quienHizo(p)}</h3>
-              <div class="evento-sub">${formatFecha(p.fecha)}${p.horaInicio ? ' · 🕒 ' + esc(p.horaInicio) : ''} · ${esc(p.negocio || 'Negocio sin especificar')}${p.invitados ? ' · 👥 ' + esc(p.invitados) : ''}</div>
+              <div class="evento-sub">${formatFecha(p.fecha)}${p.horaInicio ? ' · 🕒 ' + esc(p.horaInicio) : ''} · ${esc(p.negocio || 'Negocio sin especificar')}${p.invitados ? ' · 👥 ' + esc(p.invitados) : ''}${p.zona ? ' · 🧭 ' + esc(p.zona) : ''}</div>
             </div>
           </div>
           ${bloqueSemaforo(p.disponibilidad)}

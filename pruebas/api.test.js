@@ -3967,6 +3967,20 @@ const ENCARG = { id: 'recCOLAB000000004', fields: { Nombre: 'Ana', Rol: 'Encarga
     ok(anioAdmin.dias['2026-12-05'].total === 2 && !JSON.stringify(anioAdmin).includes('Mesas'), 'calendario año: el Admin ve los 2 y solo llegan conteos (sin servicios ni clientes)');
   }
 
+  // ---------- Zonas de Culiacán: Norte o Sur de los ríos (api/_zonas.js) ----------
+  {
+    const Z = require('../api/_zonas');
+    ok(Z.zonaDePunto([-107.394, 24.806]) === 'Sur' && Z.zonaDePunto([-107.405, 24.83]) === 'Norte', 'zonas: el Centro queda al Sur y la Humaya al Norte');
+    ok(Z.zonaDeTexto('Calle Río Humaya 123, Col. INFONAVIT Humaya') === 'Norte' && Z.zonaDeTexto('Fracc. Las Quintas') === 'Sur' && Z.zonaDeTexto('Salón en Tres Ríos') === 'Norte', 'zonas: por colonia (sin acentos ni mayúsculas, y el alias Tres Ríos)');
+    ok(Z.zonaDeTexto('salón Las Palmas, al norte') === 'Norte' && Z.zonaDeTexto('por el sur de la ciudad') === 'Sur' && Z.zonaDeTexto('al oriente') === null, 'zonas: lo que dijo el cliente (norte/sur); oriente o poniente no deciden');
+    reset();
+    ok(await Z.zonaDe('Casa de mi tía en Las Quintas') === 'Sur', 'zonas: con colonia conocida no hace falta el mapa');
+    ok(await Z.zonaDe('Eldorado') === null, 'zonas: fuera de Culiacán queda por definir');
+    reset(); mapaCaido = true;
+    ok(await Z.zonaDe('un lugar raro sin colonia') === null, 'zonas: si el mapa falla, queda por definir sin tronar');
+    reset();
+  }
+
   // ---------- Admin sin finanzas (Gabriela): nada de dinero por Telegram, sí lo de gerente ----------
   {
     const T = require('../api/_telegram');

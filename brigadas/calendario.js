@@ -22,6 +22,8 @@ window.DimaCalendario = (function(){
   let escala = 'mes', anio = null, anioDatos = null;
   // Pestaña activa y estado de Logística.
   let vista = 'mes', logDesde = null, logDias = 1, logFiltro = null, logAgrupar = 'hora', logDatos = null;
+  // Zona de Culiacán (Norte/Sur del río, Víctor 2026-12-03): filtro de Logística.
+  let logZona = 'todas';
 
   const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mazatlan' }).format(new Date());
   const textoDia = (f) => { const d = new Date(`${f}T12:00:00Z`); return `${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; };
@@ -167,7 +169,7 @@ window.DimaCalendario = (function(){
         <div class="log-cuerpo">
         <div><span class="log-tipo" style="color:${COLOR[m.negocio] || 'inherit'};">${e(tipo)}</span>${m.hecho ? ' · ✅ hecho' : ''}</div>
         <div><b>${e(m.folio)}</b><small>${quienHizo(m)}</small> · ${e(NOMBRE[m.negocio] || m.negocio)}${m.horaEvento ? ` · <small>evento ${e(m.horaEvento)}</small>` : ''}${m.invitados ? ` · <small>👥 ${e(m.invitados)}</small>` : ''}</div>
-        <div><small>📍 ${mapa ? `<a href="${e(mapa)}" target="_blank" rel="noopener">${e(m.ubicacion)}</a>` : 'ubicación por confirmar'}</small></div>
+        <div><small>📍 ${mapa ? `<a href="${e(mapa)}" target="_blank" rel="noopener">${e(m.ubicacion)}</a>` : 'ubicación por confirmar'} · <b>🧭 ${m.zona ? e(m.zona) : 'zona por definir'}</b></small></div>
         <div><small>🚗 ${m.vehiculo ? `<b>${e(m.vehiculo)}</b> · ${e(m.brigada)}` : (m.brigada ? e(m.brigada) : 'sin vehículo')}${m.estatus ? ` · ${e(m.estatus)}` : ''}</small></div>
         ${m.clienteNombre || tel ? `<div><small>👤 ${e(m.clienteNombre || 'Cliente')}${tel ? ` · 📞 <a href="tel:${e(tel)}">${e(m.clienteTelefono)}</a>` : ''}</small></div>` : ''}
         ${m.notas ? `<div><small>📝 ${e(m.notas)}</small></div>` : ''}
@@ -181,7 +183,7 @@ window.DimaCalendario = (function(){
   function pintarLog(){
     const e = o.esc, d = logDatos;
     const manana = sumarDias(d.hoy, 1);
-    const movs = d.movimientos.filter(m => logFiltro === 'todos' || m.negocio === logFiltro);
+    const movs = d.movimientos.filter(m => (logFiltro === 'todos' || m.negocio === logFiltro) && (logZona === 'todas' || (m.zona || '') === (logZona === 'sin' ? '' : logZona)));
     const pendientes = movs.filter(m => (m.avisos || []).length).length;
     const entregas = movs.filter(m => m.tipo === 'entrega').length;
     const porDia = {};
@@ -194,6 +196,12 @@ window.DimaCalendario = (function(){
         porDia[f].forEach(m => { const k = m.vehiculo || m.brigada || 'Sin vehículo'; (grupos[k] = grupos[k] || []).push(m); });
         Object.keys(grupos).sort((a, b) => (a === 'Sin vehículo') - (b === 'Sin vehículo') || a.localeCompare(b))
           .forEach(k => { lista += `<div class="log-grupo">🚗 ${e(k)} (${grupos[k].length})</div>${grupos[k].map(tarjetaMov).join('')}`; });
+      } else if(logAgrupar === 'zona'){
+        // Norte, Sur y al final los que no tienen zona (se marca en ✏️ Editar del dashboard).
+        const grupos = { Norte: [], Sur: [], '': [] };
+        porDia[f].forEach(m => grupos[m.zona || ''].push(m));
+        Object.entries(grupos).filter(([, g]) => g.length)
+          .forEach(([k, g]) => { lista += `<div class="log-grupo">🧭 ${k ? e(k) : 'Zona por definir'} (${g.length})</div>${g.map(tarjetaMov).join('')}`; });
       } else lista += porDia[f].map(tarjetaMov).join('');
     });
     const chip = (accion, valor, texto, on) => `<button data-cal="${accion}" data-v="${e(valor)}" class="${on ? 'on' : ''}">${texto}</button>`;
@@ -205,7 +213,10 @@ window.DimaCalendario = (function(){
       </div>
       <div class="log-chips">
         ${chip('log-filtro', 'todos', 'Todos', logFiltro === 'todos')}${chip('log-filtro', 'Divanna Eventos', 'Divanna', logFiltro === 'Divanna Eventos')}${chip('log-filtro', 'El Vaso Maiz', 'El Vaso Maíz', logFiltro === 'El Vaso Maiz')}
-        <span style="flex:1"></span>${chip('log-agrupar', 'hora', '🕒 Por hora', logAgrupar === 'hora')}${chip('log-agrupar', 'vehiculo', '🚗 Por vehículo', logAgrupar === 'vehiculo')}
+        <span style="flex:1"></span>${chip('log-agrupar', 'hora', '🕒 Por hora', logAgrupar === 'hora')}${chip('log-agrupar', 'vehiculo', '🚗 Por vehículo', logAgrupar === 'vehiculo')}${chip('log-agrupar', 'zona', '🧭 Por zona', logAgrupar === 'zona')}
+      </div>
+      <div class="log-chips">
+        ${chip('log-zona', 'todas', 'Toda la ciudad', logZona === 'todas')}${chip('log-zona', 'Norte', '🧭 Norte', logZona === 'Norte')}${chip('log-zona', 'Sur', '🧭 Sur', logZona === 'Sur')}${d.movimientos.some(m => !m.zona) ? chip('log-zona', 'sin', 'Sin zona', logZona === 'sin') : ''}
       </div>
       <div class="log-res">${logDias === 1 ? `<b style="color:var(--paper);">${e(mayuscula(textoDia(logDesde)))}</b> · ` : ''}${plural(movs.length, 'movimiento', 'movimientos')} · ${plural(entregas, 'salida', 'salidas')} · ${plural(movs.length - entregas, 'recolección', 'recolecciones')}${pendientes ? ` · <span style="color:#e6a23c;">⚠️ ${pendientes} por revisar</span>` : ''}</div>
       ${lista || `<div class="cal-sub" style="margin-top:14px;">No hay entregas ni recolecciones ${logDias === 1 ? 'este día' : 'en estos días'}${logFiltro !== 'todos' ? ' de ' + e(NOMBRE[logFiltro]) : ''}.</div>`}
@@ -230,6 +241,7 @@ window.DimaCalendario = (function(){
     if(accion === 'log-rango'){ const v = b.dataset.v; logDesde = v === 'manana' ? sumarDias(logDatos.hoy, 1) : logDatos.hoy; logDias = v === 'semana' ? 7 : 1; cargarLog(); return; }
     if(accion === 'log-filtro'){ logFiltro = b.dataset.v; pintarLog(); return; }
     if(accion === 'log-agrupar'){ logAgrupar = b.dataset.v; pintarLog(); return; }
+    if(accion === 'log-zona'){ logZona = b.dataset.v; pintarLog(); return; }
     const tarjeta = b.closest('.log-mov');
     const m = tarjeta && logDatos.movimientos.find(x => x.eventoId === tarjeta.dataset.mov && x.tipo === tarjeta.dataset.tipo);
     if(!m) return;

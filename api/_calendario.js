@@ -25,6 +25,7 @@ const { origenDePersona, paternidad } = require('./_origen');
 const { diasLlenos } = require('./_agenda');
 const { reenviarPorCambio } = require('./_produccion');
 const { sincronizarSheets, sheetsConfigurado, enviarRecibo } = require('./_sheets');
+const { zonaDe } = require('./_zonas');
 
 const AIRTABLE_BASE_ID = 'appkpCfDADzQJ5G9H';
 const TABLES = {
@@ -686,6 +687,9 @@ async function capturarEvento(colaborador, b) {
     ...camposAgenda({ horaInicio: hora, horasServicio: horas, productos }),
   };
   if (String(b.ubicacion || '').trim()) campos.Ubicacion = String(b.ubicacion).trim().slice(0, 200);
+  // Zona Norte/Sur para logística (api/_zonas.js): la que eligieron o la de la colonia/mapa.
+  const zona = ['Norte', 'Sur'].includes(b.zona) ? b.zona : (campos.Ubicacion ? await zonaDe(campos.Ubicacion) : null);
+  if (zona) campos.Zona = zona;
   if (invitados) campos.Invitados = invitados;
   if (String(b.instrucciones || '').trim()) campos.Instrucciones_Equipo = String(b.instrucciones).trim().slice(0, 2000);
   const creado = await airtable(TABLES.EVENTOS, { method: 'POST', body: JSON.stringify({ records: [{ fields: campos }] }) });

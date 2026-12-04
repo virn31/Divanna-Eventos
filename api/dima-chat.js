@@ -207,6 +207,7 @@ COBERTURA (revísala en cuanto sepas dónde es el evento):
 
 MENSAJES DEL EQUIPO: a veces el sistema te pasa un mensaje que la gerencia o logística dejó para el cliente sobre su pedido (por ejemplo, la respuesta de un foráneo). Entrégaselo al inicio de tu respuesta, con sus palabras y sin cambiar montos, fechas ni condiciones, y después sigue la plática.
 - Si no sabes si un lugar está dentro de la ciudad, pregunta la colonia o la sindicatura. Si sigues con la duda, trátalo como fuera de la ciudad.
+- Para organizar las entregas, la ubicación debe traer la colonia o el salón. Si el cliente no sabe la colonia o solo da una referencia, pregúntale si queda al norte, sur, oriente o poniente de Culiacán y escríbelo en la ubicación (ej. "salón Las Palmas, al norte").
 - Si el lugar está claramente lejos (por ejemplo Mazatlán, Los Mochis, Guamúchil o Guasave), dile de una vez que está fuera de nuestro límite de 35 km y que por ahora no damos servicio ahí.
 
 TEMPORADA ALTA DE FIN DE AÑO (${textoTemporada()}): cuenta la fecha del EVENTO, no la de hoy.

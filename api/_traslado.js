@@ -101,4 +101,4 @@ async function estimarTraslado(destino) {
   }
 }
 
-module.exports = { estimarTraslado, dentroDeCiudad, PRECIO_POR_KM, VIAJES, LIMITE_KM };
+module.exports = { estimarTraslado, dentroDeCiudad, geocodificar, PRECIO_POR_KM, VIAJES, LIMITE_KM };
