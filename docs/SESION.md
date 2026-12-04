@@ -28,14 +28,23 @@ Víctor dice **"cerrar"** al terminar el día y **"continuar"** al día siguient
 
 ## Estado
 
-**Actualizado:** 2026-11-29 · **Rama de Estado:** `main` · **Producción:** `main` en `5740010`. **717 pruebas pasan.**
+**Actualizado:** 2026-12-03 · **Rama de Estado:** `main` · **Producción:** `main` en `4418ff9`. **722 pruebas pasan.**
 
-**Hecho el 2026-11-29** (detalle en `docs/decisiones.md`):
-- Diana subió 2 flyers nuevos a Drive / Paquetes, Vaso Maíz. **Paquete Ramen** (50 pz, $2,750, 3 toppings; clave `vm_ramen`) en catálogo de DiMa, comanda y fotos (`paquetes/vasomaiz-paquete-ramen.jpg`). Menú "Paquetes y Antojitos": Maruchan de 30 ($1,050) solo como complemento de otro paquete; raspados 5 de 8 sabores (listados); foto `vasomaiz-paletas-raspados-maruchan-elote.jpg` reemplazada. Página: "Paquetes de 65 a 140 piezas", etiqueta Ramen, "de hora y media a 2 horas de servicio". Verificado en producción.
-- Al empezar había 7 commits del 27 y 28-nov hechos desde otra sesión (probablemente la nube) que no actualizó este archivo. Lo que hicieron (ya en producción, detalle en `docs/decisiones.md`): varias brigadas por evento en 👷 Asignar; al editar el pedido lo escrito manda (productos se releen del texto); comandas de Diana por Telegram, "Leer comanda" de la app y eventos capturados a mano se guardan tal cual las escribió; anticipo de comanda por Telegram con botones 💵/🏦/🏧.
-- **Regla:** trabajar en una sola sesión a la vez (terminal o nube); siempre "cerrar" al terminar para que quede en GitHub y en este archivo.
+**Hecho el 2026-12-03** (detalle en `docs/decisiones.md`), todo publicado y verificado en producción (caché de la app v53):
+- Calendario con **Día / Mes / Año** (dashboard y app).
+- "📋 Abrir ficha completa" desde el calendario ya no dice "puede que se haya cerrado" con eventos recién capturados (pasó con EVT-211007, que estaba abierto).
+- **Gabriela** ("Wera Gaby Bastidas", usuario `wera`, Admin): casilla nueva `COLABORADORES.Sin_Finanzas` marcada. Dashboard completo; por Telegram sí recibos y avisos de gerente de los dos negocios, no lo de dinero.
+- 🗓️ Eventos: **buscador** por nombre, número de evento o teléfono. **🧾 Mandar recibo** también en la ficha (💰 Dinero).
+- EVT-211007: se borró el anticipo de $500 duplicado (el de las 1:29 de Víctor); Víctor corrigió el total a mano.
 
-**Siguientes pasos:**
+**Siguientes pasos (2026-12-03):**
+1. Gabriela: escribirle a @dimaclnbot `/entrar wera <PIN>` (hoy NO tiene Telegram ligado). Después, mensaje de prueba con ✉️ y que pruebe 🧾 Mandar recibo.
+2. Ver en el teléfono el calendario Día/Mes/Año y el buscador.
+3. Los pagos que registra Gabriela quedan con `Recibido_Por = Diana` (fijo en el código). Si se quiere su nombre, cambiarlo.
+
+**Lo anterior (2026-11-29):** `main` en `5740010` (Paquete Ramen publicado).
+
+**Siguientes pasos (2026-11-29):**
 1. Diana: corregir 2993 → 3926 en los flyers "Paquete 6" y "Sabritas Preparadas" de Drive (siguen del 23-nov) → reemplazar `paquetes/vasomaiz-paquetes-1-a-6.jpg` y `paquetes/vasomaiz-sabritas-preparadas.jpg` (`herramientas-dima/achicar.ps1`, 1200 px).
 2. Confirmar que DiMa leyó las 2 imágenes nuevas de Drive (`node lecturas.js`; al cierre: 60 de 62 leídas). Se leen cuando alguien usa el chat.
 3. Probar en real lo del 27-28-nov: un evento con 2 brigadas, una comanda de Diana por Telegram (que quede tal cual) y el anticipo con botón.

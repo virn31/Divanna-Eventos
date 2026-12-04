@@ -652,3 +652,25 @@ Nuevo campo `Instrucciones_Equipo` por evento: DiMa guarda lo que el cliente ind
 - **Decisión:** se agrega el Paquete Ramen (50 piezas, $2,750; clave `vm_ramen`, 3 toppings a elegir) al catálogo de DiMa, a la comanda y a las fotos de paquetes (`paquetes/vasomaiz-paquete-ramen.jpg`). Del menú nuevo "Paquetes y Antojitos": el Maruchan de 30 ($1,050) solo se vende como complemento de otro paquete, y los raspados se eligen 5 de 8 sabores (se listan). Se cambia la foto `vasomaiz-paletas-raspados-maruchan-elote.jpg` por la nueva. En la página: "Paquetes de 65 a 140 piezas", etiqueta Ramen y "de hora y media a 2 horas de servicio".
 - **Por qué:** Diana subió los dos flyers a Drive / Paquetes, Vaso Maíz el 29-nov.
 - **Alternativa descartada:** vender el ramen por pieza (el flyer solo trae el de 50).
+
+## 2026-12-03 — Calendario con vista de día, mes y año
+
+**Decisión:** el calendario (dashboard y app) tiene selector Día / Mes / Año. El año muestra los 12 meses con los días de evento pintados por negocio y los bloqueados tachados; solo conteos (`/api/brigada-eventos?vista=calendario&anio=YYYY`), sin clientes ni montos.
+**Por qué:** Víctor lo pidió para ver la carga de trabajo de un vistazo.
+**Descartado:** una vista de semana (no se pidió).
+
+## 2026-12-03 — "Abrir ficha completa" ya no dice "puede que se haya cerrado"
+
+**Decisión:** si el evento no está en la lista de Eventos (recién capturado, la lista se repinta cada 30 s), se recarga y se busca otra vez; si aun así no está, se dice la causa real.
+**Por qué:** con EVT-211007 dijo "puede que ya se haya cerrado" y estaba abierto.
+
+## 2026-12-03 — Admin sin finanzas (Gabriela)
+
+**Decisión:** casilla `COLABORADORES.Sin_Finanzas`. Ese Admin ve todo el dashboard, pero por Telegram no recibe lo de dinero (buenos días con cuadre, caja de los lunes, balance semanal, cargos y daños, reportes del día). Sí recibe los recibos (ella los reenvía) y los avisos de gerente de los dos negocios (evento nuevo, compras de insumos, proveedor externo, cambios de pedido sin montos, cambios de fecha y cancelaciones). Los avisos de dinero se marcan con `enviarTelegramEquipo({ finanzas: true })`.
+**Por qué:** Víctor: "los mensajes de finanzas solo a Diana y a mí"; a Gabriela le llegan los del día como a Ángela y Eden.
+**Descartado:** darle otro rol (perdería el dashboard completo) o filtrar por nombre en el código.
+
+## 2026-12-03 — Buscador en Eventos y 🧾 Mandar recibo en la ficha
+
+**Decisión:** en 🗓️ Eventos, caja para buscar por nombre del cliente, número de evento o teléfono (sin acentos; filtra pedidos y eventos ya pintados; los cerrados no salen). El botón 🧾 Mandar recibo también está en la ficha (💰 Dinero) para los Admin, no solo en el calendario.
+**Por qué:** Víctor lo pidió; Gabriela no encontraba el botón de recibo.
