@@ -2946,6 +2946,31 @@ const ENCARG = { id: 'recCOLAB000000004', fields: { Nombre: 'Ana', Rol: 'Encarga
   await estatus({ method: 'POST', headers: auth(tokenLider), body: { eventoId: 'recEVENTO00000009', tipo: 'enterado' } }, res);
   ok(res.code === 403 && !llamadas.some(l => l.method === 'PATCH'), 'enterado: no se puede en un evento de otra brigada');
 
+  // ---------- Cambio de último momento (toda la brigada, api/_cambios.js) ----------
+  {
+    const ASIST_TG = { ...ASIST, fields: { ...ASIST.fields, Telegram_Chat_ID: '333' } };
+    const colabs = { records: [ADMIN_TG, LIDER_TG, ASIST_TG] };
+    reset();
+    respuestas = [ASIST, { id: 'recEVENTO00000001', fields: { Folio_Evento: 'EVT-1', Ubicacion: 'Las Quintas', Brigada_Asignada: ['recBRIGADA0000001'], Cambios_Ultima_Hora: '01/12/26, 10:00 · Juan: 5 sillas más' } }, {}, colabs, colabs, colabs];
+    res = resMock();
+    await estatus({ method: 'POST', headers: auth(tokenAsist), body: { eventoId: 'recEVENTO00000001', tipo: 'cambio_ultima_hora', motivo: '  mantel rosa en vez de beige ' } }, res);
+    const hist = (llamadas.find(l => l.method === 'PATCH') || { body: { records: [{ fields: {} }] } }).body.records[0].fields.Cambios_Ultima_Hora || '';
+    const tg = telegram.filter(t => t.metodo === 'sendMessage');
+    ok(res.code === 200 && hist.startsWith('01/12/26, 10:00 · Juan: 5 sillas más\n') && hist.endsWith('Luis: mantel rosa en vez de beige'), 'último momento: el asistente lo anota y se agrega al historial');
+    const aDiana = tg.find(t => t.body.chat_id === '111'), aJuan = tg.find(t => t.body.chat_id === '222');
+    ok(aDiana && aDiana.body.text.includes('💲') && aJuan && !aJuan.body.text.includes('💲') && aJuan.body.text.includes('mantel rosa') && !tg.some(t => t.body.chat_id === '333'), 'último momento: Diana con "revisa el cobro", el líder sin montos y a quien lo anotó no le llega');
+    reset();
+    respuestas = [ASIST, { id: 'recEVENTO00000009', fields: { Folio_Evento: 'EVT-9', Brigada_Asignada: ['recBRIGADA0000002'] } }];
+    res = resMock();
+    await estatus({ method: 'POST', headers: auth(tokenAsist), body: { eventoId: 'recEVENTO00000009', tipo: 'cambio_ultima_hora', motivo: 'copas doradas' } }, res);
+    ok(res.code === 403 && !llamadas.some(l => l.method === 'PATCH'), 'último momento: no se puede en un evento de otra brigada');
+    reset();
+    respuestas = [ASIST, { id: 'recEVENTO00000001', fields: { Folio_Evento: 'EVT-1', Brigada_Asignada: ['recBRIGADA0000001'] } }];
+    res = resMock();
+    await estatus({ method: 'POST', headers: auth(tokenAsist), body: { eventoId: 'recEVENTO00000001', tipo: 'cambio_ultima_hora', motivo: ' ' } }, res);
+    ok(res.code === 400 && !llamadas.some(l => l.method === 'PATCH'), 'último momento: vacío no se guarda');
+  }
+
   // ---------- Ubicación en tiempo real de las alertas ----------
   const ubicLider = { lat: 24.7701234, lng: -107.6012345, precision: 15 };
   const conTelegram = [

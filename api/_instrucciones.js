@@ -47,6 +47,7 @@ const TEMAS = {
       'También puedes confirmarlo en la app con "👍 Enterado".\n\n' +
       'En la app, cada evento trae:\n' +
       '• Hora de inicio, personas que se necesitan e instrucciones. Si cambian las instrucciones te llega otro aviso.\n' +
+      '• 🔄 "El cliente cambió algo (último momento)": si en el evento el cliente cambia el color del mantel, la copa, los platos o los cubiertos, escríbelo ahí (qué era y qué quiere ahora). Se guarda al momento y le llega a Diana, Víctor, al gerente y al equipo.\n' +
       '• Checklist de carga: toca cada cosa al subirla. No puedes pasar a "Salió del almacén" hasta marcar todo.\n' +
       '• Estatus: cámbialo conforme avanzas (salida, llegada, montaje, recolección).\n\n' +
       '📅 Líder de brigada: en el calendario de la app puedes cambiar fecha u hora, cancelar, mandar el recibo y bloquear días de Divanna en los eventos de tu brigada. Con "📋 Abrir ficha completa" abres la ficha (cliente, dinero, artículos) y ahí "✏️ Editar evento, cliente y pedido" (sin cambiar el monto). Diana y Víctor reciben aviso de cada cambio.\n\n' +

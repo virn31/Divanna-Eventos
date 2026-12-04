@@ -78,6 +78,8 @@ function formatearEvento(r) {
     produccionLista: r.fields.Produccion_Lista || '',
     // Cambio que pidió el cliente (pendiente o ya confirmado por Diana), sin montos.
     cambio: cambioParaApp(r.fields.Cambio_Cliente),
+    // Cambios de último momento que anotó la brigada (api/_cambios.js), un renglón por cambio.
+    cambiosUltimaHora: r.fields.Cambios_Ultima_Hora || '',
     fecha: r.fields.Fecha_Evento || '',
     horaInicio: r.fields.Hora_Inicio || '',
     personalRequerido: r.fields.Personal_Requerido || 0,

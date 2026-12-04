@@ -597,6 +597,44 @@
       </details>`;
   }
 
+  // 🔄 Cambio de último momento (Víctor 2026-12-03): cualquiera del equipo del evento anota lo
+  // que el cliente cambió en el momento (color de mantel, copa, platos...). Se guarda al instante
+  // y avisa por Telegram a Diana, Víctor, el gerente y el equipo (api/_cambios.js).
+  function bloqueUltimaHora(ev){
+    const historial = String(ev.cambiosUltimaHora || '').trim();
+    const lista = historial ? `<div class="instr-box"><b>🔄 Cambios de último momento</b>${historial.split('\n').map(l => esc(l)).join('<br>')}</div>` : '';
+    return `${lista}
+      <details class="asignar-box editar-box" data-caja="cuh-${esc(ev.id)}">
+        <summary>🔄 El cliente cambió algo (último momento)</summary>
+        <label class="ed-label">¿Qué cambió? Escribe qué era y qué quiere ahora</label>
+        <textarea class="cuh-texto" maxlength="500" rows="3" placeholder="Ej. mantel rosa en vez de beige; copas doradas en vez de transparentes; 10 platos más"></textarea>
+        <button class="asig-guardar cuh-guardar" data-evento="${esc(ev.id)}">Guardar y avisar</button>
+        <div class="asig-msg cuh-msg"></div>
+      </details>`;
+  }
+
+  async function guardarUltimaHora(btn){
+    const caja = btn.closest('.editar-box');
+    const msg = caja.querySelector('.cuh-msg');
+    const texto = caja.querySelector('.cuh-texto').value.trim();
+    if(texto.length < 3){ msg.textContent = 'Escribe qué cambió.'; return; }
+    btn.disabled = true;
+    msg.textContent = 'Guardando…';
+    try {
+      const r = await enviarEstatus({ eventoId: btn.dataset.evento, tipo: 'cambio_ultima_hora', motivo: texto });
+      delete caja.dataset.sucio;
+      caja.querySelector('.cuh-texto').value = '';
+      msg.textContent = `✅ Guardado. Avisados: ${r && r.avisados ? r.avisados : 0}.`;
+      showToast('Cambio guardado y avisado');
+      setTimeout(() => loadEventos(true), 800);
+    } catch(e){
+      if(e.message === 'sesion') return;
+      msg.textContent = '⚠️ ' + (e.message && e.message !== 'fail' ? e.message : 'No se pudo guardar, intenta de nuevo.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   // Cambio que pidió el cliente. Confirmado por la gerencia: lo ve todo el
   // equipo. Pendiente: solo la gerente (el equipo se entera al confirmarse).
   function avisoCambio(ev){
@@ -829,6 +867,7 @@
             ? `<div class="enterado-ok">👍 Enterado: ${esc(ev.enteradoPor)}</div>`
             : sesion && sesion.rol !== 'Admin' ? `<button class="enterado-btn" data-evento="${ev.id}">👍 Enterado, ya vi este evento</button>` : ''}
           ${avisoCambio(ev)}
+          ${bloqueUltimaHora(ev)}
           <div class="ev-tabs" role="tablist">
             <button class="ev-tab-btn" data-evento="${ev.id}" data-tab="resumen" role="tab">Resumen</button>
             <button class="ev-tab-btn" data-evento="${ev.id}" data-tab="cargar" role="tab">Cargar${ev.checklistItems && ev.checklistItems.length ? ` <small>${ev.checklistItems.filter(i => i.marcado).length}/${ev.checklistItems.length}</small>` : ''}</button>
@@ -923,7 +962,7 @@
       btn.addEventListener('click', () => manejarAlerta(btn));
     });
 
-    document.querySelectorAll('.asig-guardar:not(.ed-guardar)').forEach(btn => {
+    document.querySelectorAll('.asig-guardar:not(.ed-guardar):not(.cuh-guardar)').forEach(btn => {
       btn.addEventListener('click', () => guardarAsignacion(btn));
     });
     mainContent.querySelectorAll('.editar-box').forEach(caja => {
@@ -931,6 +970,7 @@
       caja.addEventListener('change', () => { caja.dataset.sucio = '1'; });
     });
     mainContent.querySelectorAll('.ed-guardar').forEach(btn => btn.addEventListener('click', () => guardarEdicion(btn)));
+    mainContent.querySelectorAll('.cuh-guardar').forEach(btn => btn.addEventListener('click', () => guardarUltimaHora(btn)));
 
     document.querySelectorAll('.enterado-btn').forEach(btn => {
       btn.addEventListener('click', () => marcarEnterado(btn));

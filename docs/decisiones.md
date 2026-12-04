@@ -679,3 +679,8 @@ Nuevo campo `Instrucciones_Equipo` por evento: DiMa guarda lo que el cliente ind
 - **Decisión:** Culiacán se divide en 2 zonas por los ríos Tamazula y Culiacán (arriba = Norte, abajo = Sur). Campo `EVENTOS.Zona`. Se deduce sola de la colonia (`api/_zonas.js`: colonias de OpenStreetMap + sectores del plano IMPLAN M-01 2010 + alias); si no se reconoce, el mapa (Nominatim) y si tampoco, queda "por definir" y se marca a mano en ✏️ Editar. DiMa pregunta norte/sur/oriente/poniente solo si el cliente no sabe la colonia.
 - **Por qué:** organizar las salidas de entrega y recolección por lado de la ciudad (lo pidió Víctor).
 - **Alternativa descartada:** 4 zonas (oriente/poniente) y una línea recta por avenida; los ríos son la barrera real para el tráfico.
+
+## 2026-12-03 — Cambios de último momento por la brigada
+- **Decisión:** cualquiera de la brigada del evento (líder o asistente) anota en la app, en texto libre, lo que el cliente cambió en el momento (mantel, copa, platos, cubiertos). Se aplica al instante: queda en `EVENTOS.Cambios_Ultima_Hora` (historial "fecha · quién: qué") y avisa por Telegram a Diana y Víctor ("💲 revisa si cambia el cobro"), al gerente y al equipo. El cobro lo decide Diana.
+- **Por qué:** los clientes cambian a última hora y no se puede esperar confirmación.
+- **Alternativa descartada:** elegir el artículo de la lista de inventario (más exacto para inventario, más lento en el evento); que Diana confirme antes de aplicar.

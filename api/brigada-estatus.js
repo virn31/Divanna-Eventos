@@ -22,12 +22,13 @@ const { leerUbicacion, textoUbicacion, notificarEquipo } = require('./_alertas')
 
 const AIRTABLE_BASE_ID = 'appkpCfDADzQJ5G9H';
 const { agregarCargo, quitarCargo, tocaCerrar } = require('./_cargos');
+const { cambioUltimaHora } = require('./_cambios');
 
 const TABLES = {
   EVENTOS: 'tblzLAin65BZPP2c6',
 };
 
-const TIPOS_ASISTENTE = ['checklist_item', 'emergencia', 'alerta_seguridad', 'ubicacion', 'enterado'];
+const TIPOS_ASISTENTE = ['checklist_item', 'emergencia', 'alerta_seguridad', 'ubicacion', 'enterado', 'cambio_ultima_hora'];
 
 const MENSAJE_ALERTA_SEGURIDAD_CLIENTE =
   'Hay una situación de inseguridad en la ciudad que nos está retrasando, ' +
@@ -84,6 +85,13 @@ module.exports = async (req, res) => {
     const eventoData = await airtableGet(`${TABLES.EVENTOS}/${eventoId}`);
     if (!puedeOperarEvento(colaborador, eventoData.fields)) {
       res.status(403).json({ error: 'Este evento no está asignado a ti.' });
+      return;
+    }
+    // Cambio de último momento (toda la brigada, api/_cambios.js): se guarda y avisa allá.
+    if (tipo === 'cambio_ultima_hora') {
+      const r = await cambioUltimaHora(eventoId, eventoData.fields, colaborador, motivo);
+      if (r.error) { res.status(400).json({ error: r.error }); return; }
+      res.status(200).json({ success: true, ...r });
       return;
     }
     const reporta = colaborador.nombre || 'sin identificar';
