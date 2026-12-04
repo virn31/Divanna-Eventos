@@ -388,7 +388,8 @@ async function enviarRecibo(eventoId, motivo = '') {
     const negocios = negociosDe(d.f).filter(configurado);
     // Admin y el gerente del negocio del evento (gerenciaDe, ver _sesion.js).
     const gente = ((await airtable(`tblHdz4vqUIlIdkwc?filterByFormula=${encodeURIComponent('{Activo}')}`)).records || [])
-      .filter(c => c.fields.Telegram_Chat_ID && !c.fields.Sin_Finanzas && (c.fields.Rol === 'Admin' || esDeSuGerencia({ gerente: gerenciaDe(c.fields) }, d.f)));
+      // Incluye al Admin sin finanzas (Gabriela): ella reenvía los recibos (Víctor 2026-12-03).
+      .filter(c => c.fields.Telegram_Chat_ID && (c.fields.Rol === 'Admin' || esDeSuGerencia({ gerente: gerenciaDe(c.fields) }, d.f)));
     if (!gente.length) return { ok: false, error: 'Nadie tiene Telegram vinculado para recibir el recibo.' };
     const resta = Math.max(0, d.total - d.pagado);
     const texto = `🧾 Recibo ${d.folio}${motivo ? ' · ' + motivo : ''}\n${d.cliente || 'Cliente'} · ${d.f.Fecha_Evento || ''}\nTotal ${dinero(d.total)} · Pagado ${dinero(d.pagado)} · Resta ${dinero(resta)}\nEl cliente lo pidió: mándaselo.`;
