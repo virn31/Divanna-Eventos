@@ -28,7 +28,21 @@ Víctor dice **"cerrar"** al terminar el día y **"continuar"** al día siguient
 
 ## Estado
 
-**Actualizado:** 2026-12-03 · **Rama de Estado:** `main` · **Producción:** `main` en `4418ff9`. **722 pruebas pasan.**
+**Actualizado:** 2026-12-03 (noche) · **Rama de Estado:** `main` · **Producción:** `main` en `31c8a65`, caché de la app v55. **728 pruebas pasan.**
+
+**Hecho el 2026-12-03 (segunda parte), publicado y verificado en producción:**
+- **Zonas Norte/Sur** (decisión en `docs/decisiones.md`): divide el Tamazula + Río Culiacán. Campo `EVENTOS.Zona` (fldrU0yZeXahDNKVI). `api/_zonas.js` la deduce de la colonia (colonias de OpenStreetMap en `api/_zonas-datos.json` + sectores del plano IMPLAN M-01 que mandó Víctor + alias como Casa Isabella = Sur); si no, por el mapa; si no, "por definir". Se pone sola al crear pedido/capturar/cambiar ubicación; se corrige en ✏️ Editar del dashboard. Logística: 🧭 en cada movimiento, filtro Norte/Sur/Sin zona y "🧭 Por zona". DiMa pregunta norte/sur/oriente/poniente si el cliente no sabe la colonia.
+- Relleno: 30 de 62 eventos abiertos con zona (24 Sur, 6 Norte); 32 por definir (bodega, domicilios sin dirección y salones que el mapa no ubica: Salix, Zafiro, Lisar, Diamante, Puket, Venecia, Inglés, Yaretzi, Alfredito, Los Abuelos, Murza, Confetti Party, Jardín Arias, Casa Juventina, Mi Valentina).
+- **Fechas dd/mm/aa en las correcciones** (✏️ Editar evento en dashboard y app, 📅 Mover fecha, día de recolección): campo de texto con diagonales automáticas y la fecha en letra abajo (`window.FechaDMA` en `brigadas/calendario.js`). Motivo: el selector del navegador en inglés salía mes/día/año y Víctor corrigió mal un evento.
+
+**Siguientes pasos (2026-12-03 noche):**
+1. Víctor: decir de qué lado del río está cada salón de la lista de arriba → agregarlos a `SECTORES`/`ALIAS` en `api/_zonas.js` y rellenar su Zona.
+2. Revisar el evento que se corrigió mal hoy con el selector viejo (Víctor sabe cuál).
+3. Pendiente de decidir: ¿el resto de las fechas (listas, calendario, cliente) también a dd/mm/aa? Se recomendó solo las numéricas; la captura de evento nuevo del calendario sigue con el selector del navegador.
+4. Dudas de clasificación por confirmar en el mapa: Chapultepec (Norte), Colinas de San Miguel (Sur), Country Tres Ríos (Sur).
+5. Siguen los pasos de la primera parte del día (abajo).
+
+**Primera parte del 2026-12-03:** `main` en `4418ff9`.
 
 **Hecho el 2026-12-03** (detalle en `docs/decisiones.md`), todo publicado y verificado en producción (caché de la app v53):
 - Calendario con **Día / Mes / Año** (dashboard y app).
