@@ -144,6 +144,11 @@ function gerenciaDe(colaboradorFields) {
   return f.Gerente_Vaso_Maiz ? GERENCIAS.VM : null;
 }
 
+// Admin sin finanzas (casilla COLABORADORES.Sin_Finanzas, Víctor 2026-12-03 para Gabriela):
+// en el dashboard ve todo como Admin, pero por Telegram no recibe lo de dinero
+// (recibos, cobros, cuadre, balance, cargos) y sí los avisos de gerente de los dos negocios.
+const adminSinFinanzas = (colaboradorFields) => limpiarRol((colaboradorFields || {}).Rol) === ROLES.ADMIN && !!(colaboradorFields || {}).Sin_Finanzas;
+
 // Rol con el que trabaja la plataforma: los gerentes cuentan como líderes.
 const rolDe = (colaboradorFields) => {
   const rol = limpiarRol((colaboradorFields || {}).Rol);
@@ -217,5 +222,5 @@ function puedeOperarEvento(colaborador, eventoFields) {
 
 module.exports = {
   ROLES, COLABORADORES_TABLE, iniciarSesion, requerirSesion, puedeOperarEvento, esVasoMaiz,
-  GERENCIAS, NOMBRE_GERENCIA, ROLES_GERENTE, gerenciaDe, rolDe, rolValido, usaCasaIsabella, eleccionDeEvento, eventoDeGerencia, esDeSuGerencia, ocultoParaGerente, formulaGerencia, puestoGerente, negocioDeGerencia,
+  GERENCIAS, NOMBRE_GERENCIA, ROLES_GERENTE, gerenciaDe, rolDe, rolValido, usaCasaIsabella, eleccionDeEvento, eventoDeGerencia, esDeSuGerencia, ocultoParaGerente, formulaGerencia, puestoGerente, negocioDeGerencia, adminSinFinanzas,
 };

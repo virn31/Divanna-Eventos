@@ -119,6 +119,12 @@
 
   /* Pedidos de la landing por cotizar (antes Diana respondía SI/NO por WhatsApp) */
   .section-title{font-size:1.15rem; margin:4px 0 12px;}
+  .buscar-ev{position:sticky; top:0; z-index:5; padding:6px 0 10px; background:var(--ink);}
+  .buscar-ev input{width:100%; box-sizing:border-box; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--ink-2); color:var(--paper); font:inherit;}
+  .buscar-ev input:focus{outline:none; border-color:var(--maiz);}
+  .buscar-ev-res{font-size:0.85rem; color:var(--muted); margin-top:6px;}
+  .buscar-ev-res:empty{display:none;}
+  [data-buscar].no-coincide{display:none !important;}
   .pedido-card{background:var(--ink-2); border:1px solid var(--maiz); border-radius:18px; padding:18px 20px; margin-bottom:14px;}
   .pedido-card .servicios{white-space:pre-wrap; font-size:0.88rem; margin-top:10px; padding:10px 12px; background:var(--ink); border-radius:12px; border:1px solid var(--line);}
   .pedido-card label{display:block; font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; margin:14px 0 6px;}
@@ -319,6 +325,10 @@
       <div id="clientesContent"></div>
     </section>
     <section class="ventana" id="v-eventos" hidden>
+      <div class="buscar-ev">
+        <input type="search" id="buscarEv" placeholder="🔎 Buscar por nombre del cliente o número de evento" autocomplete="off" aria-label="Buscar evento por nombre o número">
+        <div class="buscar-ev-res" id="buscarEvRes" role="status"></div>
+      </div>
       <div id="pedidosContent"></div>
       <div id="mainContent">
         <div class="esqueleto"><div class="hueso"></div><div class="hueso"></div><div class="hueso chico"></div></div>
@@ -848,6 +858,28 @@
     b.querySelector('.ficha-flecha').textContent = abrir ? 'Cerrar ▴' : 'Ver todo ▾';
   }
 
+  // 🔎 Buscar en Eventos por nombre del cliente o número de evento (Víctor 2026-12-03).
+  // Filtra lo que ya está pintado (pedidos por cotizar y eventos); sin acentos ni mayúsculas.
+  // "211007" encuentra EVT-211007. Se vuelve a aplicar cada vez que la lista se repinta.
+  const normalizar = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function textoBuscable(...partes){ return normalizar(partes.filter(Boolean).join(' ')); }
+  function aplicarBusqueda(){
+    const caja = $('buscarEv');
+    const q = normalizar(caja ? caja.value : '').trim();
+    const palabras = q.split(/\s+/).filter(Boolean);
+    const items = [...document.querySelectorAll('#v-eventos [data-buscar]')];
+    let vistos = 0;
+    items.forEach(el => {
+      const si = palabras.every(p => el.dataset.buscar.includes(p));
+      el.classList.toggle('no-coincide', !si);
+      if(si) vistos++;
+    });
+    // Los títulos de sección (Próximos, Pendientes de cerrar…) se esconden mientras se busca.
+    document.querySelectorAll('#v-eventos .section-title, #v-eventos .evento-sub-titulo').forEach(t => { t.hidden = !!palabras.length; });
+    const res = $('buscarEvRes');
+    if(res) res.textContent = palabras.length ? (vistos ? `${vistos} resultado${vistos === 1 ? '' : 's'}` : 'Ningún evento coincide. Los cerrados no salen aquí.') : '';
+  }
+
   // Mientras alguien escribe en una ficha, la lista no se vuelve a pintar (se perdería lo escrito).
   const EDITANDO = '.instr-texto:focus, .instr-texto[data-sucio], .msgcli-texto:focus, .msgcli-texto[data-sucio], .agenda :focus, .agenda[data-sucio], .editar :focus, .editar[data-sucio], .din-caja :focus';
   function renderEventos(eventos){
@@ -883,7 +915,7 @@
       const colorCss = `var(${visual.color})`;
 
       html += `
-        <div class="evento-row ${claseFila} ${fichasAbiertas.has(ev.id) ? 'abierta' : ''}" style="border-left-color:${colorCss};" data-din-ev="${esc(ev.id)}">
+        <div class="evento-row ${claseFila} ${fichasAbiertas.has(ev.id) ? 'abierta' : ''}" style="border-left-color:${colorCss};" data-din-ev="${esc(ev.id)}" data-buscar="${esc(textoBuscable(ev.folio, ev.clienteNombre, ev.dinero && ev.dinero.cliente, ev.clienteTelefono))}">
           <button type="button" class="ev-ficha" data-ficha="${esc(ev.id)}" aria-expanded="${fichasAbiertas.has(ev.id)}">
             <span class="ficha-fila"><span class="badge" style="background:color-mix(in srgb, ${colorCss} 22%, transparent); color:${colorCss};">${visual.icon} ${esc(ev.estatusLogistico)}</span><span class="event-folio">${esc(ev.folio)}${quienHizo(ev)}</span>${[ev.emergencia ? '🆘' : '', ev.zonaAlertaSeguridad ? '⚠️' : '', ev.retraso ? '🚦' : '', ev.cambioCliente && ev.cambioCliente.estado === 'pendiente' ? '✏️' : '', ev.disponibilidad && ev.disponibilidad.nivel === 'rojo' ? '🔴' : ev.disponibilidad && ev.disponibilidad.nivel === 'amarillo' ? '🟡' : ''].filter(Boolean).map(x => `<span class="ficha-avisos">${x}</span>`).join('')}</span>
             <span class="ficha-lugar">${esc(ev.ubicacion || 'Ubicación por confirmar')}</span>
@@ -962,6 +994,7 @@
 
     const cajasAbiertas = [...mainContent.querySelectorAll('details[data-caja][open]')].map(d => d.dataset.caja);
     mainContent.innerHTML = html;
+    aplicarBusqueda();
     cajasAbiertas.forEach(k => { const d = mainContent.querySelector(`details[data-caja="${k}"]`); if(d) d.open = true; });
     mainContent.querySelectorAll('.ev-ficha').forEach(b => b.addEventListener('click', () => abrirFicha(b)));
     DimaDinero.conectar(mainContent);
@@ -1201,7 +1234,7 @@
     const conteo = ['verde', 'amarillo', 'rojo'].filter(n => cuenta(n)).map(n => `${SEMAFORO[n].icono} ${cuenta(n)}`).join(' · ');
     pedidosContent.innerHTML = `<h2 class="section-title">🎉 Pedidos por cotizar (${pedidos.length})${conteo ? ' · ' + conteo : ''}</h2>` +
       pedidos.map(p => `
-        <div class="pedido-card" data-id="${esc(p.id)}">
+        <div class="pedido-card" data-id="${esc(p.id)}" data-buscar="${esc(textoBuscable(p.folio, p.clienteNombre, p.clienteTelefono))}">
           <div class="evento-top">
             <div>
               <h3>${esc(p.clienteNombre || 'Cliente')} · ${esc(p.folio)}${quienHizo(p)}</h3>
@@ -1824,6 +1857,7 @@
       pintarHome();
       renderBalance(data.balance);
       renderEventos(data.eventos);
+      aplicarBusqueda(); // también los pedidos, aunque la lista no se haya repintado
       cargarFinanzas();
       cargarHistorial();
       cargarCuadre();
@@ -1929,6 +1963,7 @@
     fila.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('calBtn').addEventListener('click', () => DimaCalendario.abrir({ api, esc, abrirFicha: fichaDesdeCalendario }));
+  $('buscarEv').addEventListener('input', aplicarBusqueda);
   $('logoutBtn').addEventListener('click', salir);
 
   // ---------- Canal con DiMa (Diana, como la gerente en su app) ----------

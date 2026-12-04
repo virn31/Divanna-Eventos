@@ -95,6 +95,7 @@ function aColaborador(r) {
     brigadaId: (r.fields.Brigada || [])[0] || null,
     chatId: r.fields.Telegram_Chat_ID || '',
     coordinaStaff: !!r.fields.Coordina_Staff,
+    sinFinanzas: !!r.fields.Sin_Finanzas,
     gerente: gerenciaDe(r.fields),
     cursoAvance: Number(r.fields.Curso_Avance) || 0,
   };
@@ -121,7 +122,8 @@ async function guardarChat(colaboradorId, chatId) {
 // de IDs para mandarlo solo a esas personas; ubicacion: { lat, lng } para
 // mandar además el pin del mapa. Devuelve a cuántos les llegó. Nunca lanza error.
 // Si se pasa una lista de errores, ahí quedan los motivos de lo que no se entregó.
-async function enviarTelegramEquipo({ texto, roles = null, excluirColaboradorId = null, soloColaboradores = null, ubicacion = null, errores = null, botones = null }) {
+// finanzas: true en los avisos de dinero; no le llegan a quien tiene Sin_Finanzas.
+async function enviarTelegramEquipo({ texto, roles = null, excluirColaboradorId = null, soloColaboradores = null, ubicacion = null, errores = null, botones = null, finanzas = false }) {
   if (!telegramConfigurado()) {
     if (errores) errores.push('Telegram sin configurar (falta TELEGRAM_BOT_TOKEN)');
     return 0;
@@ -131,7 +133,7 @@ async function enviarTelegramEquipo({ texto, roles = null, excluirColaboradorId 
     const data = await airtable(`${COLABORADORES_TABLE}?filterByFormula=${formula}`);
     const destinos = data.records.map(aColaborador)
       .filter(c => c.id !== excluirColaboradorId && (!roles || roles.includes(c.rol))
-        && (!soloColaboradores || soloColaboradores.includes(c.id)));
+        && (!soloColaboradores || soloColaboradores.includes(c.id)) && !(finanzas && c.sinFinanzas));
 
     let enviados = 0;
     await Promise.all(destinos.map(async (c) => {

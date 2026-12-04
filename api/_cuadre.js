@@ -509,8 +509,9 @@ function textoEvento(e) {
 }
 
 // Diana y Víctor con Telegram (cada quien recibe su versión con su nombre).
+// Sin los Admin con Sin_Finanzas: el buenos días y la caja son de dinero.
 async function adminsConTelegram() {
-  const formula = encodeURIComponent(`AND({Activo}, {Rol} = "${ROLES.ADMIN}", {Telegram_Chat_ID} != "")`);
+  const formula = encodeURIComponent(`AND({Activo}, {Rol} = "${ROLES.ADMIN}", {Telegram_Chat_ID} != "", NOT({Sin_Finanzas}))`);
   return (await airtable(`${COLABORADORES_TABLE}?filterByFormula=${formula}`)).records
     .map(r => ({ id: r.id, nombre: primerNombre(r.fields.Nombre), chatId: r.fields.Telegram_Chat_ID }));
 }
