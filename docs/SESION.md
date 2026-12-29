@@ -28,7 +28,25 @@ Víctor dice **"cerrar"** al terminar el día y **"continuar"** al día siguient
 
 ## Estado
 
-**Actualizado:** 2026-12-03 (noche) · **Rama de Estado:** `main` · **Producción:** `main` en `4454099`, caché de la app v56. **732 pruebas pasan.**
+**Actualizado:** 2026-12-29 · **Rama de Estado:** `cierre-2026-12-29` (solo este documento; unirla a `main` con la próxima publicación) · **Producción:** `main` en `7ea8bb0`, caché de la app v58. **762 pruebas pasan.**
+
+**Hecho el 2026-12-28, publicado** (detalle en `docs/decisiones.md`):
+- **📦 Inventario** en el dashboard (Diana, Víctor y Gabriela): ver, corregir y agregar artículos, y ver qué queda libre un día. DiMa interna (app y Telegram) contesta si alcanza con la herramienta `revisar_inventario`.
+- **Rediseño visual** de la app y el dashboard con modo claro/oscuro (`brigadas/tema.js`, `tema.css`). Se publicó antes del 2 de enero porque Víctor lo pidió: el equipo todavía no usa la app, solo Telegram. Para revertir todo: volver a `5a54013`.
+- **Telegram:** Diana y Gabriela quedaron con su número y chat actualizados en COLABORADORES.
+- **Video** de 82 s para explicar la app y el inventario: `C:\Users\virn3\Videos\DiMa-como-usar-la-app.mp4` (Víctor le puso música aparte). Fuentes en `C:\Users\virn3\Videos\dima-video-app`: con `node srv.js` encendido, `node tomas.js`; `python tts.py` para la voz; `node render.js video` con la variable `FFMPEG`.
+
+**Sin comprobar todavía:** una plática real con DiMa por Telegram sobre inventario (solo se probó con respuestas simuladas) y entrar a la app publicada con una sesión real.
+
+**Siguientes pasos (2026-12-29):**
+1. Probar en Telegram: "¿cuántas copas globo hay?" y "¿alcanza para 100 sillas Tiffany el 10 de enero?".
+2. Entrar con PIN en el teléfono: cambiar claro/oscuro y guardar una cantidad en Inventario.
+3. Gabriela: contar los 114 insumos que están en 0; mientras tanto DiMa no puede decir bien si alcanzan.
+4. Víctor decide: ¿DiMa le contesta balances a Gabriela si los pide? (hoy no está bloqueado) y ¿ella ve el precio de reposición?
+5. Opcional: versión corta del video solo para brigadas (no tienen la pantalla de Inventario).
+
+**Lo anterior (2026-12-03, noche):** `main` en `4454099`.
+
 
 - **Cambios de último momento** (publicado): cualquiera de la brigada del evento anota en la app "🔄 El cliente cambió algo" (texto libre). Se guarda en `EVENTOS.Cambios_Ultima_Hora` (fldYLp04sA5dOIVJX) y avisa por Telegram a Diana y Víctor ("💲 revisa si cambia el cobro"), gerente y equipo. Se ve en la app, la ficha del dashboard y Logística. No toca la lista de carga ni el inventario. Pendiente: que una brigada lo use una vez y confirmar que llega el Telegram.
 
@@ -54,7 +72,7 @@ Víctor dice **"cerrar"** al terminar el día y **"continuar"** al día siguient
 - EVT-211007: se borró el anticipo de $500 duplicado (el de las 1:29 de Víctor); Víctor corrigió el total a mano.
 
 **Siguientes pasos (2026-12-03):**
-1. Gabriela: escribirle a @dimaclnbot `/entrar wera <PIN>` (hoy NO tiene Telegram ligado). Después, mensaje de prueba con ✉️ y que pruebe 🧾 Mandar recibo.
+1. Gabriela (Telegram ya ligado el 28-dic): mensaje de prueba con ✉️ y que pruebe 🧾 Mandar recibo.
 2. Ver en el teléfono el calendario Día/Mes/Año y el buscador.
 3. Los pagos que registra Gabriela quedan con `Recibido_Por = Diana` (fijo en el código). Si se quiere su nombre, cambiarlo.
 
@@ -85,7 +103,7 @@ Víctor dice **"cerrar"** al terminar el día y **"continuar"** al día siguient
 1. Víctor: mandar 🧾 Mandar recibo de EVT-715919 (debe traer las 6 cosas) y revisar que el total quede en su lugar la primera vez que salga un pedido largo (ej. EVT-732433, 13 líneas): la inserción de renglones no se probó contra la hoja real.
 2. Avisarle a Mario que se le deben $1,100; probar un abono en Cuadre y ↩️ Deshacer en un caso real.
 3. Preguntarle a Eden qué eventos capturó el 11-nov: en Airtable solo hay 2 suyos (EVT-933849, EVT-566367, del 10-nov) y ninguna comanda en borrador.
-4. Pendientes visuales: emojis de `dinero.js`/`alertas.js` y de toasts; `manifest.json` aún con `#0c0b10`; la barra del dashboard se sale en teléfono.
+4. Pendientes visuales: emojis de `dinero.js`/`alertas.js` y de toasts; `manifest.json` aún con `#0c0b10`.
 5. Lo que seguía del 2026-11-09: `/configurar` y `/reglas` (deben salir 4); probar `/entrenamiento` y `/desactivar`; Eden, Mario y Ángela prueban en el teléfono; en ~4 semanas decidir si DiMa es rentable.
 
 **Decisiones pendientes de Víctor:**

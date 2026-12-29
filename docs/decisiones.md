@@ -698,4 +698,4 @@ Nuevo campo `Instrucciones_Equipo` por evento: DiMa guarda lo que el cliente ind
 - **Por qué:** Víctor aprobó la propuesta en imágenes con la condición de no mover la estructura.
 - **Los emojis se quedan en el código:** `tema.js` los pinta como iconos al mostrarlos, porque el manual, Telegram y las pruebas citan esos textos.
 - **Alternativa descartada:** seguir el modo del teléfono en automático (la app cambiaría de aspecto sin que nadie lo pida); rehacer las pantallas (obligaría al equipo a reaprenderlas en temporada alta).
-- **Publicación:** después de la temporada alta (no antes del 2 de enero de 2027). Para revertir basta con revertir el commit: no cambia datos.
+- **Publicación:** 2026-12-28, por petición de Víctor (el plan era esperar al 2 de enero): el equipo todavía no usa la app, solo Telegram. Para revertir basta con revertir el commit: no cambia datos.
