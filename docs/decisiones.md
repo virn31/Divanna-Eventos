@@ -691,3 +691,11 @@ Nuevo campo `Instrucciones_Equipo` por evento: DiMa guarda lo que el cliente ind
 - **Por qué:** Víctor quiere que Gabriela controle el inventario y resuelva con DiMa si un evento se puede, sin entrar a Airtable (ahí están los PIN y el dinero).
 - **Alternativa descartada:** darle acceso a Airtable (interfaz con plan de pago); que DiMa cambie cantidades por chat (un artículo mal entendido descuadra la agenda); borrar o renombrar desde la app (rompería lo ya asignado en eventos; se hace en Airtable).
 - **Pruebas:** el reloj de `pruebas/api.test.js` queda fijo en 2026-12-03, porque varias pruebas traen fechas de diciembre y se cortaban al pasar esos días.
+
+## 2026-12-28 — Rediseño visual de la app y modo claro/oscuro
+
+- **Decisión:** se cambia solo lo visual de la app de brigadas y del dashboard; pantallas, textos y botones siguen en su lugar. La ficha del evento muestra la hora en grande y una serie de luces con las 4 etapas (Salida, Llegada, Montaje, Recolección). Botón de sol/luna para cambiar entre claro y oscuro: se guarda por teléfono y la primera vez abre en oscuro. Todo vive en `brigadas/tema.js` y `brigadas/tema.css`.
+- **Por qué:** Víctor aprobó la propuesta en imágenes con la condición de no mover la estructura.
+- **Los emojis se quedan en el código:** `tema.js` los pinta como iconos al mostrarlos, porque el manual, Telegram y las pruebas citan esos textos.
+- **Alternativa descartada:** seguir el modo del teléfono en automático (la app cambiaría de aspecto sin que nadie lo pida); rehacer las pantallas (obligaría al equipo a reaprenderlas en temporada alta).
+- **Publicación:** después de la temporada alta (no antes del 2 de enero de 2027). Para revertir basta con revertir el commit: no cambia datos.

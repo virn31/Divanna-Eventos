@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dima-brigadas-v57';
+const CACHE_NAME = 'dima-brigadas-v58';
 const APP_SHELL = [
   '/brigadas/',
   '/brigadas/index.html',
@@ -12,6 +12,7 @@ const APP_SHELL = [
   '/brigadas/dinero.js',
   '/brigadas/inventario.js',
   '/brigadas/tema.css',
+  '/brigadas/tema.js',
 ];
 
 self.addEventListener('install', (event) => {

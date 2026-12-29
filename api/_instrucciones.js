@@ -36,7 +36,8 @@ const TEMAS = {
       '2. Toca el menú ⋮ (arriba a la derecha) y luego "Instalar app" o "Agregar a pantalla principal".\n' +
       '3. Abre DiMa Equipo desde el ícono nuevo y entra con tu usuario y tu PIN (los mismos de este bot).\n' +
       '4. Toca "Activar alertas" y luego "Permitir": así te suenan las emergencias aunque tengas la app cerrada.\n' +
-      '5. La primera vez que lances una alerta te pedirá tu ubicación: toca "Permitir" (mejor "Mientras se usa la app").\n\n' +
+      '5. La primera vez que lances una alerta te pedirá tu ubicación: toca "Permitir" (mejor "Mientras se usa la app").\n' +
+      '6. ¿La quieres clara u oscura? Toca el sol o la luna de arriba. Se queda así en tu teléfono.\n\n' +
       'Tu PIN no se lo compartas a nadie.',
   },
   eventos: {

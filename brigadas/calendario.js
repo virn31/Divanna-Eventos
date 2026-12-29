@@ -81,9 +81,10 @@ window.DimaCalendario = (function(){
     s.textContent = `
       .cal-panel{position:fixed; inset:0; z-index:70; overflow-y:auto; background:var(--ink-2); color:var(--paper); padding:16px 16px 40px; font-size:1rem;}
       .cal-panel[hidden]{display:none;}
-      .cal-panel [data-buscar-producto].sin-resultado{border-color:#e05555;}
+      .cal-panel [data-buscar-producto].sin-resultado{border-color:var(--bad);}
       .cal-cont{max-width:760px; margin:0 auto;}
       .cal-top{display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:1.15rem;}
+      .cal-top button{white-space:nowrap;}
       .cal-top button, .cal-nav button{border:1.5px solid var(--line); background:var(--ink); color:var(--paper); border-radius:10px; padding:8px 14px; font:inherit; font-weight:700; cursor:pointer;}
       .cal-nav{display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px; font-weight:800; font-size:1.1rem; text-transform:capitalize;}
       .cal-ley{display:flex; flex-wrap:wrap; gap:14px; font-size:0.85rem; color:var(--muted); margin-bottom:8px;}
@@ -104,14 +105,14 @@ window.DimaCalendario = (function(){
       .cal-acc{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
       .cal-acc button, .cal-form button{border:none; border-radius:10px; padding:10px 14px; font:inherit; font-weight:800; cursor:pointer; background:var(--maiz); color:var(--ink);}
       .cal-acc button.sec, .cal-form button.sec{background:var(--line); color:var(--paper);}
-      .cal-acc button.peligro, .cal-form button.peligro{background:#e66767; color:#fff;}
+      .cal-acc button.peligro, .cal-form button.peligro{background:var(--bad); color:var(--ink);}
       .cal-form{margin-top:10px; display:grid; gap:8px;}
       .cal-form input, .cal-form select{padding:10px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--ink-2); color:var(--paper); font:inherit;}
       .cal-msg{margin-top:8px; font-size:0.88rem;}
-      .cal-dia.lleno{border-color:#e6a23c !important;}
-      .cal-lleno-tag{display:inline-block; font-size:0.62rem; font-weight:800; letter-spacing:.02em; color:#1a1208; background:#e6a23c; border-radius:6px; padding:1px 4px; margin-left:2px;}
-      .cal-lleno{margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid #e6a23c; color:var(--paper);}
-      .cal-bloq{margin-top:10px; padding:10px 12px; border-radius:12px; border:1px dashed #e66767; display:flex; justify-content:space-between; gap:8px; align-items:center;}
+      .cal-dia.lleno{border-color:var(--warn) !important;}
+      .cal-lleno-tag{display:inline-block; font-size:0.62rem; font-weight:800; letter-spacing:.02em; color:var(--ink); background:var(--warn); border-radius:6px; padding:1px 4px; margin-left:2px;}
+      .cal-lleno{margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid var(--warn); color:var(--paper);}
+      .cal-bloq{margin-top:10px; padding:10px 12px; border-radius:12px; border:1px dashed var(--bad); display:flex; justify-content:space-between; gap:8px; align-items:center;}
       .cal-esc{display:flex; gap:6px; margin-top:12px;}
       .cal-esc button{flex:1; border:1.5px solid var(--line); border-radius:999px; padding:8px 10px; min-height:40px; font:inherit; font-weight:700; cursor:pointer; background:var(--ink); color:var(--paper);}
       .cal-esc button.on{border-color:var(--maiz); background:var(--maiz); color:var(--ink);}
@@ -125,7 +126,7 @@ window.DimaCalendario = (function(){
       .cal-md.vacio{visibility:hidden;}
       .cal-md.con{font-weight:800; background:color-mix(in srgb, var(--c) 35%, transparent);}
       .cal-md.hoy{outline:2px solid var(--maiz);}
-      .cal-md.bloq{text-decoration:line-through; color:#e66767;}
+      .cal-md.bloq{text-decoration:line-through; color:var(--bad);}
       .cal-tabs{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px; padding:4px; border-radius:14px; background:var(--ink); border:1px solid var(--line);}
       .cal-tabs button{border:none; border-radius:10px; padding:10px 8px; min-height:44px; font:inherit; font-weight:700; cursor:pointer; background:none; color:var(--muted);}
       .cal-tabs button.on{background:var(--maiz); color:var(--ink);}
@@ -144,7 +145,7 @@ window.DimaCalendario = (function(){
       .log-mov small{color:var(--muted); font-size:0.85rem;}
       .log-mov a{color:inherit;}
       .log-avisos{display:flex; flex-wrap:wrap; gap:4px;}
-      .log-avisos span{font-size:0.75rem; font-weight:700; border-radius:6px; padding:2px 6px; background:rgba(230,162,60,0.18); color:#e6a23c;}
+      .log-avisos span{font-size:0.75rem; font-weight:700; border-radius:6px; padding:2px 6px; background:rgba(230,162,60,0.18); color:var(--warn);}
       .log-mov .cal-acc, .log-mov .cal-zona{grid-column:1 / -1;}
       .log-mov .cal-form label{display:grid; gap:4px;}
       .log-mov textarea{padding:10px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--ink-2); color:var(--paper); font:inherit; min-height:70px;}
@@ -384,7 +385,7 @@ window.DimaCalendario = (function(){
       ${enDia
         ? `<div class="cal-nav"><button data-cal="dia-mover" data-n="-1" aria-label="Día anterior">‹</button><span style="text-transform:none;">${e(mayuscula(textoDia(diaSel)))} ${e(diaSel.slice(0, 4))}${diaSel === hoy() ? ' · hoy' : ''}</span><button data-cal="dia-mover" data-n="1" aria-label="Día siguiente">›</button></div>`
         : `<div class="cal-nav"><button data-cal="mes" data-n="-1" aria-label="Mes anterior">‹</button><span>${e(textoMes(mes))}</span><button data-cal="mes" data-n="1" aria-label="Mes siguiente">›</button></div>`}
-      <div class="cal-ley"><span><i style="background:${COLOR['Divanna Eventos']};"></i>Divanna</span><span><i style="background:${COLOR['El Vaso Maiz']};"></i>El Vaso Maíz</span><span>⛔ día bloqueado</span><span><b style="color:#e6a23c;">LLENO</b> sin cupo</span></div>
+      <div class="cal-ley"><span><i style="background:${COLOR['Divanna Eventos']};"></i>Divanna</span><span><i style="background:${COLOR['El Vaso Maiz']};"></i>El Vaso Maíz</span><span>⛔ día bloqueado</span><span><b style="color:var(--warn);">LLENO</b> sin cupo</span></div>
       ${datos.llenosError ? '<div class="cal-sub">⚠️ No se pudo revisar qué días están llenos; intenta en un momento.</div>' : ''}
       ${enDia ? '' : `<div class="cal-grid">${['L','M','M','J','V','S','D'].map(x => `<div class="cal-dsem">${x}</div>`).join('')}${celdas}</div>`}
       <div class="cal-sec">${enDia ? `Eventos del día (${lista.length})` : diaSel ? `${e(textoDia(diaSel))} <button class="sec" data-cal="todo" style="border:none; background:none; color:var(--muted); font:inherit; cursor:pointer;">(ver todo el mes)</button>` : `Eventos de ${e(textoMes(mes))} (${datos.eventos.length})`}</div>

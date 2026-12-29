@@ -22,6 +22,7 @@ Usuario y PIN de 6 dígitos los da Víctor (tabla COLABORADORES). El PIN no se c
 3. Abrir **DiMa Equipo** desde el ícono y entrar con usuario y PIN.
 4. **Activar alertas** → **Permitir** (suenan las emergencias aunque la app esté cerrada).
 5. La primera alerta pide ubicación: **Permitir** (mejor "Mientras se usa la app").
+6. Clara u oscura: tocar el sol o la luna de arriba. Se queda así en ese teléfono.
 
 **Vincular Telegram**
 

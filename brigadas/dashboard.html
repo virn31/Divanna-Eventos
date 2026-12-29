@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="tema.js"></script>
 <style>
   :root{
     --ink:#0c0b10; --ink-2:#151319; --ink-3:#1d1b23;
@@ -34,12 +35,12 @@
   html,body{margin:0;height:100%;}
   body{
     background:var(--ink); color:var(--paper);
-    font-family:'Manrope',sans-serif;
+    font-family:'Inter',sans-serif;
     -webkit-font-smoothing:antialiased;
     min-height:100vh;
     padding-top:var(--safe-top); padding-bottom:var(--safe-bottom);
   }
-  h1,h2,h3,.display{font-family:'Fraunces',serif;font-weight:700;margin:0;}
+  h1,h2,h3,.display{font-weight:700;margin:0;}
   button{font-family:inherit;} input{font-family:inherit;}
 
   #appScreen{display:flex; min-height:100vh; flex-direction:column;}
@@ -69,7 +70,7 @@
   .home-card{display:block; text-decoration:none; color:inherit;}
   .home-card .ir{font-size:0.8rem; color:var(--muted); margin-top:6px;}
   .summary-card{background:var(--ink-2); border:1px solid var(--line); border-radius:18px; padding:18px 12px; text-align:center;}
-  .summary-card .num{font-family:'Fraunces',serif; font-size:1.9rem; font-weight:700;}
+  .summary-card .num{ font-size:1.9rem; font-weight:700;}
   .summary-card .label{font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; margin-top:2px;}
   .summary-card.alerta{border-color:var(--bad); background:rgba(255,107,107,0.08);}
   .summary-card.alerta .num{color:var(--bad);}
@@ -184,7 +185,7 @@
   .capacidad{white-space:pre-wrap; border-color:var(--divanna);}
   .agenda{margin-top:12px; font-size:0.85rem;}
   .agenda > summary{cursor:pointer; font-weight:700; color:var(--divanna);}
-  .agenda-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .agenda-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;} .agenda-grid input{min-width:0; max-width:100%; box-sizing:border-box;}
   .agenda .ag-label{display:block; font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; margin:12px 0 6px;}
   .agenda select, .agenda input{
     width:100%; padding:10px 12px; border-radius:12px; border:1.5px solid var(--line);
@@ -195,7 +196,7 @@
   .agenda .asig-check input{width:auto;}
   .prod-fila{display:grid; grid-template-columns:minmax(0,1fr) 76px 40px; gap:6px; margin-top:8px; padding-bottom:8px; border-bottom:1px solid var(--line);}
   .prod-fila .prod-nota, .prod-fila .prod-buscar{grid-column:1 / -1;}
-  [data-buscar-producto].sin-resultado{border-color:#e05555;}
+  [data-buscar-producto].sin-resultado{border-color:var(--bad);}
   .prod-quitar{border:1.5px solid var(--bad); background:transparent; color:var(--bad); border-radius:10px; cursor:pointer; font-weight:800;}
   .prod-agregar{margin-top:8px; border:1.5px dashed var(--divanna); background:transparent; color:var(--divanna); border-radius:10px; padding:9px 14px; font-weight:800; cursor:pointer;}
   .balance-card{background:var(--ink-2); border:1px solid var(--line); border-radius:18px; padding:16px 20px; margin-bottom:20px;}
@@ -207,17 +208,17 @@
   :root{ --gasto:#ff7a7a; --favor:#6cb0ff; --cobrar:#a9b843; --serie-dv:#3987e5; --serie-vm:#d95926; --serie-ci:#199e70; }
   .hist-negocios-caja{ overflow-x:auto; margin:8px 0 12px; }
   .hist-negocios{ width:100%; border-collapse:collapse; font-size:12px; }
-  .hist-negocios th, .hist-negocios td{ padding:6px; text-align:right; white-space:nowrap; border-bottom:1px solid rgba(246,241,234,0.08); }
+  .hist-negocios th, .hist-negocios td{ padding:6px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); }
   .hist-negocios th:first-child, .hist-negocios td:first-child{ text-align:left; }
-  .hist-negocios tr.general td{ font-weight:700; border-top:1px solid rgba(246,241,234,0.35); }
-  .hist-negocios .hist-ev{ display:block; font-weight:400; color:rgba(246,241,234,0.6); font-size:11px; }
+  .hist-negocios tr.general td{ font-weight:700; border-top:1px solid var(--muted); }
+  .hist-negocios .hist-ev{ display:block; font-weight:400; color:var(--muted); font-size:11px; }
   .hist-negocios i{ display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--c); margin-right:6px; }
   .dinero-gasto{color:var(--gasto); font-weight:800; font-size:1.12em;}
   .dinero-favor{color:var(--favor); font-weight:800; font-size:1.12em;}
   .cifras{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-top:12px;}
   .cifra{background:var(--ink); border:1px solid var(--line); border-radius:14px; padding:12px 14px;}
   .cifra .etq{font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em;}
-  .cifra .val{font-family:'Fraunces',serif; font-size:1.7rem; font-weight:700; margin-top:4px;}
+  .cifra .val{ font-size:1.7rem; font-weight:700; margin-top:4px;}
   .cifra .val.gasto{color:var(--gasto);} .cifra .val.favor{color:var(--favor);} .cifra .val.cobrar{color:var(--cobrar);}
   .hist-card{background:var(--ink-2); border:1px solid var(--line); border-radius:18px; padding:16px 18px; margin-bottom:20px;}
   .hist-filtros{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 6px;}
@@ -288,8 +289,9 @@
   <header class="appbar">
     <h2>Dashboard general</h2>
     <div class="appbar-actions">
-      <button class="vista-equipo-btn" id="calBtn" style="cursor:pointer;">📅 Calendario</button>
-      <a class="vista-equipo-btn" href="./?vista=equipo">👥 Vista equipo</a>
+      <button class="vista-equipo-btn" id="calBtn" aria-label="Calendario">📅 <span class="solo-ancho">Calendario</span></button>
+      <a class="vista-equipo-btn" href="./?vista=equipo" aria-label="Vista equipo">👥 <span class="solo-ancho">Vista equipo</span></a>
+      <button type="button" class="icon-btn tema-btn" aria-label="Cambiar a modo claro"></button>
       <button class="icon-btn" id="refreshBtn" aria-label="Actualizar">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
       </button>
@@ -340,7 +342,7 @@
     </section>
     <section class="ventana" id="v-eventos" hidden>
       <div class="buscar-ev">
-        <input type="search" id="buscarEv" placeholder="🔎 Buscar por nombre del cliente o número de evento" autocomplete="off" aria-label="Buscar evento por nombre o número">
+        <input type="search" id="buscarEv" placeholder="Buscar por nombre del cliente o número de evento" autocomplete="off" aria-label="Buscar evento por nombre o número">
         <div class="buscar-ev-res" id="buscarEvRes" role="status"></div>
       </div>
       <div id="pedidosContent"></div>
@@ -726,7 +728,7 @@
   function filaProducto(p){
     return `
       <div class="prod-fila">
-        <input type="search" class="prod-buscar" data-buscar-producto placeholder="🔎 Buscar producto (ej. mesita)" aria-label="Buscar producto">
+        <input type="search" class="prod-buscar" data-buscar-producto placeholder="Buscar producto (ej. mesita)" aria-label="Buscar producto">
         <select class="prod-clave" aria-label="Producto">${opcionesCatalogo(p.clave)}</select>
         <input type="number" class="prod-cant" min="1" step="1" inputmode="numeric" value="${esc(p.cantidad || 1)}" aria-label="Cantidad">
         <button type="button" class="prod-quitar" aria-label="Quitar producto">✕</button>
@@ -933,15 +935,17 @@
       const colorCss = `var(${visual.color})`;
 
       html += `
-        <div class="evento-row ${claseFila} ${fichasAbiertas.has(ev.id) ? 'abierta' : ''}" style="border-left-color:${colorCss};" data-din-ev="${esc(ev.id)}" data-buscar="${esc(textoBuscable(ev.folio, ev.clienteNombre, ev.dinero && ev.dinero.cliente, ev.clienteTelefono, ev.zona))}">
+        <div class="evento-row ${claseFila} ${ev.negocio === 'El Vaso Maiz' ? 'es-maiz' : ''} ${fichasAbiertas.has(ev.id) ? 'abierta' : ''}" style="border-left-color:${colorCss};" data-din-ev="${esc(ev.id)}" data-buscar="${esc(textoBuscable(ev.folio, ev.clienteNombre, ev.dinero && ev.dinero.cliente, ev.clienteTelefono, ev.zona))}">
           <button type="button" class="ev-ficha" data-ficha="${esc(ev.id)}" aria-expanded="${fichasAbiertas.has(ev.id)}">
-            <span class="ficha-fila"><span class="badge" style="background:color-mix(in srgb, ${colorCss} 22%, transparent); color:${colorCss};">${visual.icon} ${esc(ev.estatusLogistico)}</span><span class="event-folio">${esc(ev.folio)}${quienHizo(ev)}</span>${[ev.emergencia ? '🆘' : '', ev.zonaAlertaSeguridad ? '⚠️' : '', ev.retraso ? '🚦' : '', ev.cambioCliente && ev.cambioCliente.estado === 'pendiente' ? '✏️' : '', ev.cambiosUltimaHora ? '🔄' : '', ev.disponibilidad && ev.disponibilidad.nivel === 'rojo' ? '🔴' : ev.disponibilidad && ev.disponibilidad.nivel === 'amarillo' ? '🟡' : ''].filter(Boolean).map(x => `<span class="ficha-avisos">${x}</span>`).join('')}</span>
-            <span class="ficha-lugar">${esc(ev.ubicacion || 'Ubicación por confirmar')} · ${ev.zona ? `🧭 ${esc(ev.zona)}` : '🧭 zona por definir'}</span>
-            <span class="ficha-sub">${formatFecha(ev.fecha)}${ev.horaInicio ? ' · 🕒 ' + esc(ev.horaInicio) : ''} · ${esc(ev.negocio || '')} · 👷 ${esc(ev.brigadaNombre)}${ev.dinero && ev.dinero.cliente ? ' · 👤 ' + esc(ev.dinero.cliente) : ''}</span>
+            <span class="ficha-fila"><span class="ficha-estatus" style="color:${colorCss};">${visual.icon} ${esc(ev.estatusLogistico)}</span><span class="event-folio">${esc(ev.folio)}${quienHizo(ev)}</span>${[ev.emergencia ? '🆘' : '', ev.zonaAlertaSeguridad ? '⚠️' : '', ev.retraso ? '🚦' : '', ev.cambioCliente && ev.cambioCliente.estado === 'pendiente' ? '✏️' : '', ev.cambiosUltimaHora ? '🔄' : '', ev.disponibilidad && ev.disponibilidad.nivel === 'rojo' ? '🔴' : ev.disponibilidad && ev.disponibilidad.nivel === 'amarillo' ? '🟡' : ''].filter(Boolean).map(x => `<span class="ficha-avisos">${x}</span>`).join('')}</span>
+            ${DimaTema.hora(ev.horaInicio)}
+            <span class="ficha-lugar">${esc(ev.ubicacion || 'Ubicación por confirmar')}</span>
+            <span class="ficha-sub"><span>${formatFecha(ev.fecha)}</span><span>${esc(ev.negocio || '')}</span><span>🧭 ${esc(ev.zona || 'zona por definir')}</span><span>👷 ${esc(ev.brigadaNombre)}</span>${ev.dinero && ev.dinero.cliente ? `<span>👤 ${esc(ev.dinero.cliente)}</span>` : ''}</span>
+            ${DimaTema.serie(DimaTema.etapas(ev))}
             <span class="ficha-fila">${DimaDinero.etiqueta(ev.dinero)}<span class="ficha-flecha">${fichasAbiertas.has(ev.id) ? 'Cerrar ▴' : 'Ver todo ▾'}</span></span>
           </button>
           <div class="ev-detalle" ${fichasAbiertas.has(ev.id) ? '' : 'hidden'}>
-          ${ev.cambiosUltimaHora ? `<div class="instr-box" style="border-left:3px solid #e6a23c; padding:8px 10px; margin:6px 0;"><b>🔄 Cambios de último momento (los anotó la brigada; 💲 revisa si cambia el cobro)</b><br>${String(ev.cambiosUltimaHora).trim().split('\n').map(l => esc(l)).join('<br>')}</div>` : ''}
+          ${ev.cambiosUltimaHora ? `<div class="instr-box" style="border-left:3px solid var(--warn); padding:8px 10px; margin:6px 0;"><b>🔄 Cambios de último momento (los anotó la brigada; 💲 revisa si cambia el cobro)</b><br>${String(ev.cambiosUltimaHora).trim().split('\n').map(l => esc(l)).join('<br>')}</div>` : ''}
           <div class="evento-top">
             <div>
               <h3>${esc(ev.ubicacion || 'Ubicación por confirmar')} · ${esc(ev.folio)}</h3>
@@ -1689,14 +1693,14 @@
     const yEtiqueta = (k) => finY.find(e => e.k === k).y;
     const svg = `
       <svg class="hist-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(met.nombre)} por mes de Divanna, El Vaso Maíz y Casa Isabella">
-        ${ticks.map(t => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? 'rgba(246,241,234,0.35)' : 'rgba(246,241,234,0.08)'}" stroke-width="1"/>
-          <text x="${M.l - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="rgba(246,241,234,0.6)">${fmtValor(t, met.dinero)}</text>`).join('')}
-        ${meses.map((m, i) => i % cadaCuanto === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="rgba(246,241,234,0.6)">${nombreMes(m.mes)}</text>` : '').join('')}
-        <line id="histCruz" x1="0" x2="0" y1="${M.t}" y2="${H - M.b}" stroke="rgba(246,241,234,0.4)" stroke-width="1" visibility="hidden"/>
+        ${ticks.map(t => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? 'var(--muted)' : 'var(--line)'}" stroke-width="1"/>
+          <text x="${M.l - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmtValor(t, met.dinero)}</text>`).join('')}
+        ${meses.map((m, i) => i % cadaCuanto === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${nombreMes(m.mes)}</text>` : '').join('')}
+        <line id="histCruz" x1="0" x2="0" y1="${M.t}" y2="${H - M.b}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>
         ${SERIES.map((s, k) => `
           <polyline fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${valores[k].map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>
           ${valores[k].map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.color}" stroke="var(--ink-2)" stroke-width="2"/>`).join('')}
-          <text x="${x(meses.length - 1) + 10}" y="${yEtiqueta(k)}" font-size="12" font-weight="700" fill="rgba(246,241,234,0.9)">${s.nombre}</text>`).join('')}
+          <text x="${x(meses.length - 1) + 10}" y="${yEtiqueta(k)}" font-size="12" font-weight="700" fill="var(--paper)">${s.nombre}</text>`).join('')}
         ${meses.map((m, i) => `<rect class="hist-zona" data-i="${i}" x="${x(i) - (W - M.l - M.r) / Math.max(1, meses.length - 1) / 2}" y="${M.t}" width="${(W - M.l - M.r) / Math.max(1, meses.length - 1)}" height="${H - M.t - M.b}" fill="transparent"/>`).join('')}
       </svg>`;
     const mejores = SERIES.map(s => {
@@ -1744,7 +1748,7 @@
     const revisar = home.porRevisar == null && home.pedidos == null ? null : (home.porRevisar || 0) + (home.pedidos || 0) + (home.porAclarar || 0);
     $('homeContent').innerHTML = `
       <div class="summary-row">
-        <a class="summary-card home-card" href="#finanzas"><div class="num">${num(revisar)}</div><div class="label">Por revisar</div>
+        <a class="summary-card home-card ${revisar ? 'pendiente' : ''}" href="#finanzas"><div class="num">${num(revisar)}</div><div class="label">Por revisar</div>
           <div class="ir">${home.porRevisar || 0} reportes · ${home.porAclarar || 0} cuadres · ${home.pedidos || 0} pedidos →</div></a>
         <a class="summary-card home-card" href="#clientes"><div class="num">${num(home.porCobrar, true)}</div><div class="label">Por cobrar</div><div class="ir">Ver cobranza →</div></a>
         <a class="summary-card home-card" href="#finanzas"><div class="num">${num(home.reembolsos, true)}</div><div class="label">Reembolsos pendientes</div><div class="ir">${home.reembolsosN} ${home.reembolsosN === 1 ? 'persona' : 'personas'} →</div></a>
@@ -1785,7 +1789,7 @@
           <div class="cifra"><div class="etq">Por cobrar</div><div class="val cobrar">${$$(v.porCobrar.total)}</div></div>
           <div class="cifra"><div class="etq">Gastos de la semana</div><div class="val gasto">${$$(total)}</div></div>
         </div>
-        <div class="evento-sub" style="margin-top:6px;">Gastos por tipo: ${tipos.length ? tipos.map(([k, x]) => `${esc(k)} ${$$(x)}`).join(' · ') : 'sin gastos esta semana'}</div>
+        ${tipos.length ? `<div class="barras" role="list" aria-label="Gastos por tipo">${[...tipos].sort((a, b) => b[1] - a[1]).map(([k, x]) => `<div role="listitem"><span>${esc(k)}</span><i style="--n:${x / Math.max(...tipos.map(t => t[1])) * 100}%;"></i><b>${$$(x)}</b></div>`).join('')}</div>` : '<div class="evento-sub" style="margin-top:6px;">Sin gastos esta semana.</div>'}
       </div>`;
   }
 

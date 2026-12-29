@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="tema.js"></script>
 <style>
   :root{
     --ink:#0c0b10; --ink-2:#151319; --ink-3:#1d1b23;
@@ -36,7 +37,7 @@
   ::placeholder{color:var(--muted); opacity:1;}
   /* Iconos de estado: SVG de trazo (estilo Lucide), toman el color del texto. */
   .ico{width:1.15em; height:1.15em; flex:none; vertical-align:-0.2em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
-  .ico-emergencia{color:#ff6b6b;} .ico-seguridad{color:#ff9f4a;} .ico-aviso, .ico-retraso{color:var(--warn);}
+  .ico-emergencia{color:var(--bad);} .ico-seguridad{color:var(--sec);} .ico-aviso, .ico-retraso{color:var(--warn);}
 
   /* ---------- LOGIN ---------- */
   #loginScreen{
@@ -71,11 +72,10 @@
   /* El asistente solo marca la carga y lanza alertas: se ocultan los controles del líder. */
   body.rol-asistente .estatus-select,
   body.rol-asistente .alert-btn.retraso,
-  body.rol-asistente .checklist,
-  body.rol-asistente .progress-bar{display:none;}
+  body.rol-asistente .checklist{display:none;}
   body.rol-asistente .alert-actions{grid-template-columns:1fr 1fr;}
   .login-error{
-    color:#ff8a8a; font-size:0.88rem; margin-top:14px; text-align:center; min-height:18px;
+    color:var(--bad); font-size:0.88rem; margin-top:14px; text-align:center; min-height:18px;
   }
   .login-hint{text-align:center; color:var(--muted); font-size:0.8rem; margin-top:18px;}
 
@@ -146,10 +146,6 @@
   .check-item.done{border-color:var(--good); background:rgba(127,216,143,0.08);}
   .check-item.done .box{background:var(--good); border-color:var(--good); color:var(--ink);}
 
-  .progress-bar{
-    height:5px; border-radius:100px; background:var(--ink); overflow:hidden; margin-top:14px;
-  }
-  .progress-fill{height:100%; background:var(--good); border-radius:100px; transition:width .3s;}
 
   /* ---------- ESTATUS LOGÍSTICO + PAGO ---------- */
   .estatus-row{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0;}
@@ -173,12 +169,12 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
   }
   .alert-btn.retraso{border-color:var(--warn); color:var(--warn);}
-  .alert-btn.emergencia{border-color:#ff6b6b; color:#ff6b6b;}
-  .alert-btn.seguridad{border-color:#ff9f4a; color:#ff9f4a;}
+  .alert-btn.emergencia{border-color:var(--bad); color:var(--bad);}
+  .alert-btn.seguridad{border-color:var(--sec); color:var(--sec);}
   .alert-btn .ico{width:20px; height:20px;}
   .alert-btn.active.retraso{color:var(--ink); background:var(--warn);}
-  .alert-btn.active.emergencia{color:var(--ink); background:#ff6b6b;}
-  .alert-btn.active.seguridad{color:var(--ink); background:#ff9f4a;}
+  .alert-btn.active.emergencia{color:var(--ink); background:var(--bad);}
+  .alert-btn.active.seguridad{color:var(--ink); background:var(--sec);}
   .enterado-btn{
     width:100%; margin-top:12px; padding:12px; border-radius:var(--radio-sm); border:1.5px solid var(--good);
     background:var(--good); color:var(--ink); font:inherit; font-weight:700; cursor:pointer;
@@ -281,9 +277,9 @@
   /* ---------- ALERTAS DE OTRAS BRIGADAS (antes llegaban por WhatsApp) ---------- */
   .alerta-equipo{
     margin-bottom:14px; padding:14px 16px; border-radius:var(--radio-md);
-    border:1.5px solid #ff6b6b; background:rgba(255,107,107,0.1); font-size:0.88rem; line-height:1.45;
+    border:1.5px solid var(--bad); background:rgba(255,107,107,0.1); font-size:0.88rem; line-height:1.45;
   }
-  .alerta-equipo.seguridad{border-color:#ff9f4a; background:rgba(255,159,74,0.1);}
+  .alerta-equipo.seguridad{border-color:var(--sec); background:rgba(255,159,74,0.1);}
   .alerta-equipo b{display:flex; align-items:center; gap:6px; margin-bottom:2px;}
   .link-mapa{color:var(--paper); font-weight:700;}
 
@@ -299,7 +295,7 @@
     width:22px; height:22px; border-radius:6px; border:1.5px solid var(--line);
     display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;
   }
-  .carga-item.marcado .box{background:var(--e-cerrado, #39e991); border-color:var(--e-cerrado, #39e991); color:var(--ink);}
+  .carga-item.marcado .box{background:var(--good); border-color:var(--good); color:var(--ink);}
   .carga-item.marcado span.texto{color:var(--muted); text-decoration:line-through;}
   .carga-item.pendiente{opacity:0.6;}
   .carga-warning{display:flex; align-items:center; gap:6px; font-size:0.85rem; color:var(--warn); margin-top:8px;}
@@ -347,6 +343,7 @@
     <button id="loginBtn" class="login-btn">Entrar</button>
     <div id="loginError" class="login-error"></div>
   </div>
+  <button type="button" class="icon-btn tema-btn" aria-label="Cambiar a modo claro"></button>
   <div class="login-hint">¿No tienes usuario o PIN? Pídeselo a Diana o a Víctor.</div>
 </div>
 
@@ -357,7 +354,8 @@
       <h2 id="brigadaNombre">Brigada</h2>
       <span id="brigadaDetalle">—</span>
     </div>
-    <div style="display:flex; align-items:center;">
+    <div class="appbar-actions">
+    <button type="button" class="icon-btn tema-btn" aria-label="Cambiar a modo claro"></button>
     <button class="icon-btn fin-btn" id="calBtn" aria-label="Calendario"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
     <button class="icon-btn fin-btn" id="finBtn" aria-label="Reporte del día" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></button>
     <button class="icon-btn" id="logoutBtn" aria-label="Cerrar sesión">
@@ -399,22 +397,8 @@
 <script src="dinero.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
-  // Iconos de estado en SVG (trazo estilo Lucide; color por clase .ico-*).
-  const ICONOS = {
-    reloj: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-    persona: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-    campana: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-    sinSenal: '<path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="m2 2 20 20"/>',
-    calendario: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-    dinero: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
-    lista: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
-    aviso: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
-    seguridad: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/>',
-    emergencia: '<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1M18.5 4.5 18 5M2 12h1M12 2v1M4.93 4.93l.71.71M12 12v6"/>',
-    retraso: '<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',
-    lapiz: '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>',
-  };
-  const ico = (n, clase) => `<svg class="ico${clase ? ' ' + clase : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n]}</svg>`;
+  // Iconos de trazo, serie de luces y modo claro/oscuro: brigadas/tema.js.
+  const ico = DimaTema.ico;
   // Sesión compartida con dashboard.html (mismo origen): { token, nombre, rol }.
   const SESION_KEY = 'dima_sesion';
 
@@ -803,6 +787,13 @@
   });
   let eventosActuales = [];
 
+  const ETAPAS = [
+    {key:'salida', label:'Salida'},
+    {key:'llegada', label:'Llegada'},
+    {key:'montaje', label:'Montaje'},
+    {key:'recoleccion', label:'Recolección'},
+  ];
+
   function fichaEvento(ev){
     const d = ev.dinero && !ev.dinero.error ? ev.dinero : null;
     const avisos = [ev.emergencia ? ico('emergencia', 'ico-emergencia') : '', ev.zonaAlertaSeguridad ? ico('seguridad', 'ico-seguridad') : '', ev.retraso ? ico('retraso', 'ico-retraso') : '', ev.cambio && ev.cambio.estado === 'pendiente' ? ico('lapiz') : ''].filter(Boolean).join(' ');
@@ -810,8 +801,10 @@
     const abierta = fichasAbiertas.has(ev.id);
     return `<button type="button" class="ev-ficha" data-evento="${ev.id}" aria-expanded="${abierta}">
         <span class="ficha-fila"><span class="event-badge ${badgeClass(ev.negocio)}">${esc(ev.negocio || 'Sin clasificar')}</span><span class="event-folio">${esc(ev.folio)}${quienHizo(ev)}</span>${avisos ? `<span class="ficha-avisos">${avisos}</span>` : ''}</span>
+        ${DimaTema.hora(ev.horaInicio)}
         <span class="ficha-lugar">${esc(ev.ubicacion || 'Ubicación por confirmar')}</span>
-        <span class="ficha-sub">${ico('reloj')} ${ev.horaInicio ? esc(ev.horaInicio) : 'hora por confirmar'}${(ev.clienteNombre || (d && d.cliente)) ? ' · ' + ico('persona') + ' ' + esc(ev.clienteNombre || d.cliente) : ''}${ev.clienteTelefono ? ' · 📞 ' + esc(ev.clienteTelefono) : ''}${ev.enteradoPor ? '' : ' · <span class="ico-aviso">' + ico('campana') + ' sin confirmar</span>'}</span>
+        <span class="ficha-sub">${[(ev.clienteNombre || (d && d.cliente)) ? `<span>${ico('persona')} ${esc(ev.clienteNombre || d.cliente)}</span>` : '', ev.clienteTelefono ? `<span>${ico('telefono')} ${esc(ev.clienteTelefono)}</span>` : '', ev.enteradoPor ? '' : `<span class="ico-aviso">${ico('campana')} sin confirmar</span>`].join('')}</span>
+        ${DimaTema.serie(ETAPAS.map(e => !!ev.checklist[e.key]))}
         <span class="ficha-fila">${dineroTxt}<span class="ficha-flecha">${abierta ? 'Cerrar ▴' : 'Ver todo ▾'}</span></span>
       </button>`;
   }
@@ -842,17 +835,11 @@
         html += `<div class="day-label">${fechaLabel}</div>`;
         lastFecha = fechaLabel;
       }
-      const stages = [
-        {key:'salida', label:'Salida'},
-        {key:'llegada', label:'Llegada'},
-        {key:'montaje', label:'Montaje'},
-        {key:'recoleccion', label:'Recolección'},
-      ];
+      const stages = ETAPAS;
       const doneCount = stages.filter(s => ev.checklist[s.key]).length;
-      const pct = Math.round((doneCount / stages.length) * 100);
 
       html += `
-        <div class="event-card ${fichasAbiertas.has(ev.id) ? 'abierta' : ''}" data-id="${ev.id}" data-din-ev="${ev.id}">
+        <div class="event-card ${ev.negocio === 'El Vaso Maiz' ? 'es-maiz' : ''} ${fichasAbiertas.has(ev.id) ? 'abierta' : ''}" data-id="${ev.id}" data-din-ev="${ev.id}">
           ${fichaEvento(ev)}
           ${DimaDinero.cobroRapido(ev)}
           <div class="ev-detalle" ${fichasAbiertas.has(ev.id) ? '' : 'hidden'}>
@@ -896,7 +883,8 @@
 
           ${ev.checklistItems && ev.checklistItems.length ? `
             <div class="carga-box">
-              <div class="carga-title">${ico('lista')}Checklist de carga</div>
+              <div class="carga-title">${ico('lista')}Checklist de carga <span class="carga-cuenta"></span></div>
+              <div class="carga-avance"><i></i></div>
               ${ev.checklistItems.map((item, i) => `
                 <div class="carga-item ${item.marcado ? 'marcado' : ''}" data-evento="${ev.id}" data-idx="${i}">
                   <span class="box">${item.marcado ? '✓' : ''}</span>
@@ -915,7 +903,6 @@
               </div>
             `).join('')}
           </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
           </div>
 
           <!-- Alertas: siempre a la vista, fuera de las pestañas. -->
@@ -938,6 +925,7 @@
     abiertas.forEach(k => { const d = mainContent.querySelector(`details[data-caja="${k}"]`); if(d) d.open = true; });
     DimaDinero.conectar(mainContent);
     // Ficha con pestañas: se recuerda la pestaña de cada evento entre repintados.
+    mainContent.querySelectorAll('.event-card').forEach(card => { pintarEtapas(card); pintarAvanceCarga(card.querySelector('.carga-box')); });
     mainContent.querySelectorAll('.event-card').forEach(card => mostrarPestana(card, pestanaPorEvento[card.dataset.id] || pestanaInicial()));
     mainContent.querySelectorAll('.ev-ficha').forEach(b => b.addEventListener('click', () => abrirFicha(b)));
     mainContent.querySelectorAll('.ev-tab-btn').forEach(b => b.addEventListener('click', () => {
@@ -1033,6 +1021,7 @@
     const hechos = caja.querySelectorAll('.carga-item.marcado').length;
     const contador = card.querySelector('.ev-tab-btn[data-tab="cargar"] small');
     if(contador) contador.textContent = `${hechos}/${total}`;
+    pintarAvanceCarga(caja);
     let aviso = caja.querySelector('.carga-warning');
     if(hechos < total && !aviso){
       aviso = document.createElement('div');
@@ -1042,6 +1031,14 @@
     } else if(hechos === total && aviso){
       aviso.remove();
     }
+  }
+
+  function pintarAvanceCarga(caja){
+    if(!caja) return;
+    const total = caja.querySelectorAll('.carga-item').length;
+    const hechos = caja.querySelectorAll('.carga-item.marcado').length;
+    caja.querySelector('.carga-cuenta').textContent = `${hechos} de ${total}`;
+    caja.querySelector('.carga-avance i').style.width = `${hechos / total * 100}%`;
   }
 
   async function actualizarEstatusLogistico(sel){
@@ -1161,6 +1158,7 @@
 
     item.classList.toggle('done');
     item.querySelector('.box').textContent = nuevoValor ? '✓' : '';
+    pintarEtapas(item.closest('.event-card'));
 
     try {
       await api('/api/brigada-checklist', {
@@ -1168,21 +1166,25 @@
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify({ eventoId, etapa, valor: nuevoValor }),
       });
-      showToast(nuevoValor ? `${etapa} marcado ✓` : `${etapa} desmarcado`);
-      recalcProgress(item.closest('.event-card'));
+      const nombre = ETAPAS.find(e => e.key === etapa).label;
+      showToast(nuevoValor ? `Listo: ${nombre}` : `${nombre}: marca quitada`);
     } catch(e){
       // revertir si falla
       item.classList.toggle('done');
       item.querySelector('.box').textContent = item.classList.contains('done') ? '✓' : '';
+      pintarEtapas(item.closest('.event-card'));
       showToast('No se pudo guardar, intenta de nuevo');
     }
   }
 
-  function recalcProgress(card){
-    const items = card.querySelectorAll('.check-item');
-    const done = card.querySelectorAll('.check-item.done').length;
-    const pct = Math.round((done / items.length) * 100);
-    card.querySelector('.progress-fill').style.width = pct + '%';
+  // Serie de luces de la ficha, contador "Tareas N/4" y la etapa que sigue.
+  function pintarEtapas(card){
+    if(!card) return;
+    const items = [...card.querySelectorAll('.check-item')];
+    const hechas = items.map(i => i.classList.contains('done'));
+    items.forEach((it, i) => it.classList.toggle('sigue', i === hechas.indexOf(false)));
+    card.querySelector('.serie').outerHTML = DimaTema.serie(hechas);
+    card.querySelector('.ev-tab-btn[data-tab="tareas"] small').textContent = `${hechas.filter(Boolean).length}/${items.length}`;
   }
 
   const ROL_TEXTO = {

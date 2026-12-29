@@ -810,6 +810,7 @@ module.exports = async (req, res) => {
         brigadaNombre: brigadasInfo.length ? brigadasInfo.map(x => x.Nombre_Brigada || 'Brigada').join(' + ') : 'Sin asignar',
         brigadaLider: brigadasInfo.map(x => x.Lider).filter(Boolean).join(', '),
         estatusLogistico: r.fields.Estatus_Logistico || 'Preparando',
+        checklist: { salida: !!r.fields.Checklist_Salida, llegada: !!r.fields.Checklist_Llegada, montaje: !!r.fields.Checklist_Montaje, recoleccion: !!r.fields.Checklist_Recoleccion },
         retraso: !!r.fields.Retraso,
         motivoRetraso: r.fields.Motivo_Retraso || '',
         emergencia: !!r.fields.Emergencia,

@@ -4893,6 +4893,31 @@ const ENCARG = { id: 'recCOLAB000000004', fields: { Nombre: 'Ana', Rol: 'Encarga
     ok(r.code === 200 && r.body.texto === 'Hay copas.' && llamadasClaude.length === 2 && llamadasClaude[0].tools[0].name === 'revisar_inventario' && !llamadasClaude[0].tool_choice
       && segunda.messages.slice(-1)[0].content[0].tool_use_id === 'tu1' && segunda.system.includes('INVENTARIO: hoy es 2026-12-0'), 'DiMa inventario: consulta la herramienta y contesta con el resultado');
 
+    // Rediseño visual: tema claro/oscuro, serie de luces e iconos.
+    const leeB = (f) => fs.readFileSync(path.join(repo, 'brigadas', f), 'utf8');
+    for (const f of ['index.html', 'dashboard.html']) {
+      const h = leeB(f);
+      ok(h.includes('src="tema.js"') && h.indexOf('src="tema.js"') < h.indexOf('<style>') && h.includes('tema-btn'), `tema: ${f} lo aplica antes de pintar y tiene el botón`);
+    }
+    ok(leeB('sw.js').includes("'/brigadas/tema.js'"), 'tema: está en la caché de la app');
+    const cargarTema = (almacen) => {
+      const doc = { documentElement: { dataset: {} }, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
+      const win = { addEventListener() {} };
+      require('vm').runInNewContext(leeB('tema.js'), { window: win, document: doc, localStorage: almacen, MutationObserver: class { observe() {} }, NodeFilter: { SHOW_TEXT: 4 } });
+      return { T: win.DimaTema, doc };
+    };
+    const guardado = {};
+    const almacen = { getItem: k => guardado[k] || null, setItem: (k, v) => { guardado[k] = v; } };
+    let tm = cargarTema(almacen);
+    ok(tm.T.actual() === 'oscuro', 'tema: la primera vez abre en oscuro');
+    tm.T.cambiar();
+    ok(tm.T.actual() === 'claro' && guardado.dima_tema === 'claro' && cargarTema(almacen).T.actual() === 'claro', 'tema: el cambio se guarda en el teléfono');
+    tm = cargarTema({ getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } });
+    tm.T.cambiar();
+    ok(tm.T.actual() === 'claro', 'tema: si el teléfono no deja guardar, igual cambia');
+    ok(tm.T.hora('17:00').includes('5:00') && tm.T.hora('17:00').includes('tarde') && tm.T.hora('').includes('Sin hora'), 'tema: hora grande y "Sin hora"');
+    ok(JSON.stringify(tm.T.etapas({ estatusLogistico: 'Llegó al lugar' })) === '[true,true,false,false]', 'tema: sin casillas, las luces salen del estatus');
+
     const dashI = fs.readFileSync(path.join(repo, 'brigadas/dashboard.html'), 'utf8');
     ok(dashI.includes('src="inventario.js"') && dashI.includes('href="#inventario"') && fs.readFileSync(path.join(repo, 'brigadas/sw.js'), 'utf8').includes("'/brigadas/inventario.js'"), 'inventario: la pestaña está en el dashboard y en la caché de la app');
   }

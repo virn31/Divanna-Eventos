@@ -60,7 +60,7 @@ window.DimaInventario = (function(){
           <input class="inv-campo inv-n-total" type="number" inputmode="numeric" min="0" step="1" placeholder="Cantidad">
           <button data-inv="crear">Agregar</button></div>
         <div class="instr-msg inv-n-msg"></div></details>
-      <div class="buscar-ev"><input type="search" class="inv-buscar" placeholder="🔎 Buscar: silla, mantel azul, copa…" autocomplete="off" aria-label="Buscar en el inventario" value="${e(texto)}"></div>
+      <div class="buscar-ev"><input type="search" class="inv-buscar" placeholder="Buscar: silla, mantel azul, copa…" autocomplete="off" aria-label="Buscar en el inventario" value="${e(texto)}"></div>
       <div class="instr-msg inv-aviso" role="status"></div>
       <div class="inv-lista"></div>`;
     pintarLista();
@@ -91,7 +91,7 @@ window.DimaInventario = (function(){
     const escrito = cambios.has(a.id) ? cambios.get(a.id) : a.total;
     const conFecha = datos.fecha && a.categoria !== datos.insumo;
     return `<div class="inv-fila" data-id="${e(a.id)}"><div class="inv-nombre">${e(a.nombre)}
-        ${conFecha ? `<small class="${a.libre < 0 ? 'inv-falta' : ''}">${a.apartado} apartadas · ${a.libre} libres</small>` : ''}
+        ${conFecha ? `<small class="${a.libre < 0 ? 'inv-falta' : ''}">${a.apartado} apartadas · ${a.libre} libres</small><i class="inv-nivel ${a.libre < a.total * 0.25 ? 'bajo' : ''}" style="--n:${a.total > 0 ? Math.max(0, a.libre / a.total * 100) : 0}%;"></i>` : ''}
         ${a.ultimoCambio ? `<small>${e(a.ultimoCambio)}</small>` : ''}<small class="inv-msg"></small></div>
       <input class="inv-campo inv-total" type="number" inputmode="numeric" min="0" step="1" value="${e(escrito)}" aria-label="Cantidad de ${e(a.nombre)}">
       <button class="instr-guardar" data-inv="guardar" ${String(escrito) === String(a.total) ? 'hidden' : ''}>Guardar</button></div>`;
