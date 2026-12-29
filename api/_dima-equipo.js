@@ -6,7 +6,8 @@
 // Telegram (cualquier mensaje que no sea comando).
 //
 // Sabe el manual (api/_instrucciones.js) y los próximos eventos que esa persona
-// ve en la app, sin precios ni pagos. No hace cambios: solo explica.
+// ve en la app, sin precios ni pagos. No hace cambios: solo explica. A los Admin
+// también les revisa el inventario (herramienta revisar_inventario, api/_inventario.js).
 // Límite por persona en memoria de cada instancia (freno básico de costo).
 
 const { Anthropic } = require('@anthropic-ai/sdk');
@@ -16,11 +17,13 @@ const { manualTexto } = require('./_instrucciones');
 const { historialMensual, historialParaDima } = require('./_finanzas');
 const { vistaCuadre, cuadreParaDima } = require('./_cuadre');
 const { paternidad } = require('./_origen');
+const { HERRAMIENTA, revisarPiezas, hoyCuliacan } = require('./_inventario');
 
 const MODELO = 'claude-sonnet-5-5';
 const MAX_MENSAJES = 20;
 const MAX_CARACTERES = 1500;
 const MAX_POR_DIA = 60;
+const MAX_VUELTAS = 4; // consultas al inventario por pregunta
 
 const client = new Anthropic();
 const USO = new Map();
@@ -170,6 +173,9 @@ async function sistemaPara(colaborador, coordina) {
         '- QUIÉN HACE LOS EVENTOS: si te preguntan cuántos eventos hizo o vendió cada quien (Diana, Eden, Ángela, Mario, DiMa, el formulario…) o quién autorizó, usa solo ese bloque de abajo. "Hizo" = quién creó o capturó el evento; el mes es cuando se creó, no la fecha de la fiesta (acláralo). El monto es lo contratado de los autorizados. Antes de noviembre de 2026 no hay datos de esto: dilo si preguntan por meses anteriores.\n' +
         '- CUADRE: ayúdales a ver dónde hay fugas y si están "metiendo dinero bueno al malo" (eventos con pérdida, clientes que deben o cancelan, efectivo sin destino, cobros de más). Explica el comportamiento: contratado, cobrado por brigadas, pagado a Diana, descuentos, gastos y margen. Propón correcciones concretas (por ejemplo: "marca EVT-x como descuento", "pídele el comprobante a la brigada", "dale seguimiento a este cliente"), pero NO las aplicas tú: Diana las aplica con los botones del cuadre en el dashboard o en Telegram. El dinero es de Diana y decide qué hacer con él; tu papel es que todo quede registrado, no juzgar.\n'
       : '- No hablas de precios, pagos ni montos de los pedidos; eso lo llevan Diana y Víctor.\n') +
+    (esAdmin
+      ? `- INVENTARIO: hoy es ${hoyCuliacan()}. Para saber cuántas sillas, manteles, copas, etc. hay, o si se puede hacer un evento, usa SIEMPRE revisar_inventario; nunca contestes cantidades de memoria. Para decir si se puede necesitas la fecha y qué piezas lleva con su cantidad, modelo y color: si falta algo, pregúntalo. Si dicen el día sin año, es el próximo que venga. Repite el veredicto de la herramienta tal cual, sin hacer tú las cuentas: 🟢 sí alcanza, 🟡 se puede con condiciones (di cuáles), 🔴 no alcanza, ⚪ falta aclarar algo. Di qué falta y cuánto, y si conviene propón otro color que sí esté libre. Solo revisa mobiliario e insumos contados: el personal y si el evento se acepta lo decide Diana. Para corregir una cantidad: dashboard → 📦 Inventario.\n`
+      : '') +
     '- Cuando ayude, propón el siguiente paso concreto o una práctica corta para que aprenda haciéndolo.',
     `MANUAL DE LA PLATAFORMA (lo que le toca a esta persona):\n${manualTexto(colaborador, coordina)}`,
     `SUS PRÓXIMOS EVENTOS (lo que ve en la app hoy):\n${resumenEventos(eventos)}`,
@@ -184,15 +190,35 @@ async function preguntarDima(colaborador, historial, { coordina = false } = {}) 
   if (!dentroDelLimite(colaborador.id)) {
     return { texto: 'Por hoy ya platicamos mucho 😊. Mañana seguimos; si es urgente, escríbeles a Diana y Víctor con /mensaje.' };
   }
-  const respuesta = await client.beta.messages.create({
-    model: MODELO,
-    max_tokens: 1500,
-    output_config: { effort: 'low' },
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: await sistemaPara(colaborador, coordina),
-    messages: mensajes,
-  });
+  const system = await sistemaPara(colaborador, coordina);
+  const conInventario = colaborador.rol === ROLES.ADMIN;
+  let respuesta;
+  for (let vuelta = 0; ; vuelta++) {
+    respuesta = await client.beta.messages.create({
+      model: MODELO,
+      max_tokens: 1500,
+      output_config: { effort: 'low' },
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      system,
+      ...(conInventario ? { tools: [HERRAMIENTA] } : {}),
+      messages: mensajes,
+    });
+    if (respuesta.stop_reason !== 'tool_use') break;
+    if (vuelta >= MAX_VUELTAS) return { texto: 'No terminé de revisar el inventario. Pregúntame por menos artículos a la vez, o míralo en el dashboard → 📦 Inventario.' };
+    const resultados = [];
+    for (const b of respuesta.content.filter(x => x.type === 'tool_use')) {
+      let content;
+      try {
+        content = b.name === HERRAMIENTA.name ? await revisarPiezas(b.input) : 'Esa herramienta no existe.';
+      } catch (err) {
+        console.error('DiMa equipo: no se pudo revisar el inventario:', err.message);
+        content = 'NO SE PUDO LEER el inventario en este momento: dilo y no des cantidades ni digas si alcanza.';
+      }
+      resultados.push({ type: 'tool_result', tool_use_id: b.id, content });
+    }
+    mensajes.push({ role: 'assistant', content: respuesta.content }, { role: 'user', content: resultados });
+  }
   if (respuesta.stop_reason === 'refusal') return { texto: 'Perdona, con eso no te puedo ayudar. Pregúntame de la plataforma o de tus eventos.' };
   const texto = (respuesta.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
   return { texto: texto || 'No te entendí bien, ¿me lo dices de otra forma?' };

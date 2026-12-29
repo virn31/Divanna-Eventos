@@ -684,3 +684,10 @@ Nuevo campo `Instrucciones_Equipo` por evento: DiMa guarda lo que el cliente ind
 - **Decisión:** cualquiera de la brigada del evento (líder o asistente) anota en la app, en texto libre, lo que el cliente cambió en el momento (mantel, copa, platos, cubiertos). Se aplica al instante: queda en `EVENTOS.Cambios_Ultima_Hora` (historial "fecha · quién: qué") y avisa por Telegram a Diana y Víctor ("💲 revisa si cambia el cobro"), al gerente y al equipo. El cobro lo decide Diana.
 - **Por qué:** los clientes cambian a última hora y no se puede esperar confirmación.
 - **Alternativa descartada:** elegir el artículo de la lista de inventario (más exacto para inventario, más lento en el evento); que Diana confirme antes de aplicar.
+
+## 2026-12-28 — Inventario en la app y DiMa dice si alcanza
+
+- **Decisión:** pestaña 📦 Inventario en el dashboard (solo Admin: Diana, Víctor y Gabriela) para ver, corregir y agregar artículos. DiMa interna (app y Telegram) consulta el inventario con la herramienta `revisar_inventario`: el servidor hace las cuentas con el semáforo de siempre y DiMa solo explica el veredicto. Cada cambio queda en el campo nuevo `INVENTARIO.Historial`; si alguien cambió la cantidad mientras tanto, no se pisa.
+- **Por qué:** Víctor quiere que Gabriela controle el inventario y resuelva con DiMa si un evento se puede, sin entrar a Airtable (ahí están los PIN y el dinero).
+- **Alternativa descartada:** darle acceso a Airtable (interfaz con plan de pago); que DiMa cambie cantidades por chat (un artículo mal entendido descuadra la agenda); borrar o renombrar desde la app (rompería lo ya asignado en eventos; se hace en Airtable).
+- **Pruebas:** el reloj de `pruebas/api.test.js` queda fijo en 2026-12-03, porque varias pruebas traen fechas de diciembre y se cortaban al pasar esos días.

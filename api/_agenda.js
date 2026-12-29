@@ -331,4 +331,9 @@ module.exports = {
   camposDisponibilidad,
   revisarDisponibilidad,
   cupoDelDia,
-  diasLlenos,};
+  diasLlenos,
+  cargarEventosCercanos,
+  usoPorPool,
+  poolDe,
+  todasLasPaginas,
+};

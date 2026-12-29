@@ -1,5 +1,13 @@
 // Pruebas de los endpoints con Airtable, Gmail, Claude y push simulados.
 // Correr con: npm test  (no llama a ningún servicio real).
+// Reloj fijo: varias pruebas traen fechas de diciembre de 2026 y fallaban al pasar esos días.
+// Arranca el 2026-12-03 a mediodía de Culiacán y avanza normal.
+const FechaReal = Date;
+const DESFASE = FechaReal.parse('2026-12-03T19:00:00Z') - FechaReal.now();
+global.Date = class extends FechaReal {
+  constructor(...a) { if (a.length) super(...a); else super(FechaReal.now() + DESFASE); }
+  static now() { return FechaReal.now() + DESFASE; }
+};
 const path = require('path');
 const fs = require('fs');
 const repo = path.resolve(__dirname, '..');
@@ -4797,5 +4805,95 @@ const ENCARG = { id: 'recCOLAB000000004', fields: { Nombre: 'Ana', Rol: 'Encarga
     ok(t.includes('noviembre 2026 (en curso): 4 eventos autorizados') && t.includes('Quién los hizo: Eden 3 ($5,500), DiMa 1 ($6,000)') && t.includes('Quién los autorizó: Eden 3, Diana 1')
       && t.includes('Pedidos sin autorizar todavía: DiMa 1. Cancelados: 1.') && t.includes('octubre 2026: 1 eventos autorizados') && t.includes('agosto 2026: sin eventos creados.'),
       'DiMa: cuenta por mes de creación quién hizo, cuánto contrató y quién autorizó (los viejos por sus notas)');
+  }
+  // ---------- 📦 Inventario en la app y DiMa (Víctor 2026-12-28) ----------
+  {
+    const Inv = require(path.join(repo, 'api/_inventario.js'));
+    const art = (id, Item, Categoria, n, extra) => ({ id: id.padEnd(17, '0'), fields: { Item, ...(Categoria ? { Categoria } : {}), Cantidad_Total: n, ...extra } });
+    const TIF = art('recTIF', 'Silla Tiffany de plástico', 'Silla Tiffany', 80);
+    const TIF2 = art('recTIFF2', 'Silla Tiffany de fierro', 'Silla Tiffany', 90);
+    const AZUL = art('recMANAZUL', 'Mantel - Azul Rey', 'Mantel', 20);
+    const DORADA = art('recCOPADOR', 'Copa Globo - Dorada', 'Copa globo', 136);
+    const FRANCESA = art('recCOPAFRA', 'Copa Francesa - Dorada', 'Copa francesa', 56);
+    const SAL = art('recSAL', 'Vaso Maíz - Sal', '', 0);
+    const SALON = art('recSALON', 'Casa Isabella (salón)', 'Casa Isabella', 1);
+    const INV = { records: [TIF, TIF2, AZUL, DORADA, FRANCESA, SAL, SALON] };
+    const evento = (folio, fecha, articulos, extra) => ({ id: ('rec' + folio.replace(/\W/g, '')).padEnd(17, '0'), fields: { Folio_Evento: folio, Fecha_Evento: fecha, Negocio: 'Divanna Eventos', Autorizacion_Diana: 'SI', Articulos: JSON.stringify(articulos), ...extra } });
+    const asig = (a, cantidad) => ({ id: a.id, nombre: a.fields.Item, categoria: a.fields.Categoria, cantidad });
+    const F = '2027-01-15';
+    const EVS = { records: [
+      evento('EVT-A', F, [asig(TIF, 50), asig(AZUL, 5)]),
+      evento('EVT-B', '2027-01-14', [asig(AZUL, 8), asig(TIF, 10)]), // manteles siguen en lavado; las sillas regresan el 15 a mediodía
+      evento('EVT-P', F, [asig(TIF, 30)], { Autorizacion_Diana: 'Pendiente' }),
+    ] };
+    const invGet = async (query, token = tokenAdmin, quien = ADMIN, resp = [INV, EVS]) => { reset(); respuestas = [quien, ...resp]; const r = resMock(); await dash({ method: 'GET', headers: auth(token), query: { vista: 'inventario', ...query } }, r); return r; };
+    const invPost = async (body, resp, token = tokenAdmin, quien = ADMIN) => { reset(); respuestas = [quien, ...resp]; const r = resMock(); await dash({ method: 'POST', headers: auth(token), body }, r); return r; };
+    const de = (r, a) => r.body.articulos.find(x => x.id === a.id);
+
+    let r = await invGet({});
+    ok(r.code === 200 && r.body.articulos.length === 6 && !de(r, SALON) && de(r, SAL).categoria === r.body.insumo && de(r, TIF).total === 80 && de(r, TIF).libre === undefined, 'inventario: el Admin ve mobiliario e insumos (sin el salón)');
+    r = await invGet({ fecha: F });
+    ok(r.code === 200 && de(r, TIF).apartado === 60 && de(r, TIF).libre === 20 && de(r, AZUL).apartado === 13 && de(r, AZUL).libre === 7, 'inventario: con fecha resta lo autorizado que se traslapa y no lo pendiente');
+    r = await invGet({ fecha: '2027-02-31' });
+    ok(r.code === 400, 'inventario: una fecha que no existe se rechaza');
+    r = await invGet({}, tokenLider, LIDER);
+    ok(r.code === 403 && llamadas.length === 1, 'inventario: quien no es Admin no lo ve');
+
+    r = await invPost({ accion: 'inventario_guardar', id: TIF.id, total: '75', anterior: 80 }, [TIF, {}]);
+    const p = llamadas.find(l => l.method === 'PATCH');
+    ok(r.code === 200 && r.body.articulo.total === 75 && p.body.records[0].fields.Cantidad_Total === 75 && /Diana: 80 → 75$/.test(p.body.records[0].fields.Historial), 'inventario: guarda la cantidad y anota quién la cambió');
+    r = await invPost({ accion: 'inventario_guardar', id: TIF.id, total: 75, anterior: 78 }, [TIF]);
+    ok(r.code === 409 && r.body.error.includes('80') && !llamadas.some(l => l.method === 'PATCH'), 'inventario: si alguien lo cambió antes, no se pisa');
+    const malas = [];
+    for (const total of ['', -1, 2.5, 'abc', null, true]) { r = await invPost({ accion: 'inventario_guardar', id: TIF.id, total, anterior: 80 }, [TIF]); if (r.code !== 400 || llamadas.some(l => l.method === 'PATCH')) malas.push(total); }
+    ok(!malas.length, 'inventario: rechaza cantidades vacías, negativas, con decimales o texto');
+    r = await invPost({ accion: 'inventario_guardar', id: TIF.id, total: 1, anterior: 80 }, [TIF], tokenLider, LIDER);
+    ok(r.code === 403 && !llamadas.some(l => l.method === 'PATCH'), 'inventario: el líder no puede cambiarlo');
+
+    r = await invPost({ accion: 'inventario_nuevo', nombre: 'Mantel - Vino', categoria: 'Mantel', total: 12 }, [INV, { records: [{ id: 'recNUEVO000000001' }] }]);
+    const alta = llamadas.find(l => l.method === 'POST');
+    ok(r.code === 200 && alta.body.records[0].fields.Categoria === 'Mantel' && alta.body.records[0].fields.Tipo === 'Reutilizable' && alta.body.records[0].fields.Cantidad_Total === 12, 'inventario: da de alta un artículo con su categoría');
+    r = await invPost({ accion: 'inventario_nuevo', nombre: 'Canela', categoria: Inv.INSUMO, total: 3 }, [INV, { records: [{ id: 'recNUEVO000000002' }] }]);
+    const altaIns = llamadas.find(l => l.method === 'POST').body.records[0].fields;
+    ok(r.code === 200 && altaIns.Item === 'Vaso Maíz - Canela' && !('Categoria' in altaIns) && altaIns.Tipo === 'Consumible', 'inventario: un insumo va sin categoría y con su prefijo');
+    r = await invPost({ accion: 'inventario_nuevo', nombre: 'mantel azul rey', categoria: 'Mantel', total: 3 }, [INV]);
+    ok(r.code === 409 && !llamadas.some(l => l.method === 'POST'), 'inventario: no duplica un artículo que ya existe');
+
+    const revisar = async (entrada) => { reset(); respuestas = entrada.fecha ? [INV, EVS] : [INV]; return Inv.revisarPiezas(entrada); };
+    let t = await revisar({ fecha: F, piezas: [{ categoria: 'Silla Tiffany', articulo: 'plástico', cantidad: 20 }, { categoria: 'Mantel', articulo: 'azul rey', cantidad: 7 }] });
+    ok(t.includes('VEREDICTO: 🟢') && t.includes('libres 20'), 'DiMa inventario: verde cuando alcanza justo');
+    t = await revisar({ fecha: F, piezas: [{ categoria: 'Mantel', articulo: 'azul rey', cantidad: 8 }] });
+    ok(t.includes('VEREDICTO: 🟡') && t.includes('faltan 1'), 'DiMa inventario: amarillo si falta y da tiempo de pedir a un proveedor');
+    t = await revisar({ fecha: F, piezas: [{ categoria: 'Mantel', articulo: 'azul rey', cantidad: 4 }, { categoria: 'Mantel', articulo: 'azul rey', cantidad: 4 }] });
+    ok(t.includes('VEREDICTO: 🟡'), 'DiMa inventario: suma dos renglones del mismo artículo');
+    t = await revisar({ fecha: '2026-12-04', piezas: [{ categoria: 'Mantel', articulo: 'azul rey', cantidad: 25 }] });
+    ok(t.includes('VEREDICTO: 🔴'), 'DiMa inventario: rojo si falta y ya no hay 48 h');
+    t = await revisar({ fecha: F, piezas: [{ categoria: 'Copa globo', cantidad: 150 }] });
+    ok(!t.includes('🟢') && t.includes('faltan 14'), 'DiMa inventario: las copas francesas no completan las globo');
+    t = await revisar({ fecha: F, piezas: [{ categoria: 'Silla Tiffany', cantidad: 50 }] });
+    ok(t.includes('⚪ Por definir') && t.includes('fierro') && t.includes('plástico'), 'DiMa inventario: sin modelo no dice que sí, pide elegirlo');
+    t = await revisar({ fecha: F, piezas: [{ categoria: 'Mantel', articulo: 'vino', cantidad: 5 }] });
+    ok(t.includes('NO está en el inventario') && !t.includes('🟢'), 'DiMa inventario: un color que no existe no sale en verde');
+    t = await revisar({ piezas: [{ categoria: 'Copa globo' }] });
+    ok(t.includes('hay 136') && !t.includes('VEREDICTO'), 'DiMa inventario: sin fecha solo dice cuántas hay');
+    t = await revisar({ fecha: '2026-01-15', piezas: [{ categoria: 'Mantel', cantidad: 1 }] });
+    ok(t.includes('ya pasó'), 'DiMa inventario: una fecha pasada pide confirmar el año');
+
+    // Vuelta completa: DiMa pide la herramienta y contesta con el resultado.
+    reset();
+    llamadasClaude.length = 0;
+    respuestas = [ADMIN];
+    respuestasClaude = [
+      { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'tu1', name: 'revisar_inventario', input: { piezas: [{ categoria: 'Copa globo' }] } }] },
+      { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Hay copas.' }] },
+    ];
+    r = resMock();
+    await chatApi({ method: 'POST', headers: auth(tokenAdmin), body: { modo: 'equipo', historial: [{ rol: 'yo', texto: '¿Cuántas copas globo hay?' }] } }, r);
+    const segunda = llamadasClaude[1];
+    ok(r.code === 200 && r.body.texto === 'Hay copas.' && llamadasClaude.length === 2 && llamadasClaude[0].tools[0].name === 'revisar_inventario' && !llamadasClaude[0].tool_choice
+      && segunda.messages.slice(-1)[0].content[0].tool_use_id === 'tu1' && segunda.system.includes('INVENTARIO: hoy es 2026-12-0'), 'DiMa inventario: consulta la herramienta y contesta con el resultado');
+
+    const dashI = fs.readFileSync(path.join(repo, 'brigadas/dashboard.html'), 'utf8');
+    ok(dashI.includes('src="inventario.js"') && dashI.includes('href="#inventario"') && fs.readFileSync(path.join(repo, 'brigadas/sw.js'), 'utf8').includes("'/brigadas/inventario.js'"), 'inventario: la pestaña está en el dashboard y en la caché de la app');
   }
 })();

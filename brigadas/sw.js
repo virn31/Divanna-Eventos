@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dima-brigadas-v56';
+const CACHE_NAME = 'dima-brigadas-v57';
 const APP_SHELL = [
   '/brigadas/',
   '/brigadas/index.html',
@@ -10,6 +10,7 @@ const APP_SHELL = [
   '/brigadas/manteles.js',
   '/brigadas/calendario.js',
   '/brigadas/dinero.js',
+  '/brigadas/inventario.js',
   '/brigadas/tema.css',
 ];
 

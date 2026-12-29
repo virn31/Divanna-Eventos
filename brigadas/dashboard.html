@@ -62,7 +62,7 @@
 
   .summary-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px;}
   /* Ventanas del dashboard (Víctor 2026-11-07): Inicio, Finanzas, Clientes, Eventos */
-  .ventanas{display:flex; gap:6px; padding:8px 16px 0; overflow-x:auto;}
+  .ventanas{display:flex; gap:6px; padding:8px 16px 0; flex-wrap:wrap;}
   .ventanas a{padding:9px 14px; border-radius:999px; border:1.5px solid var(--line); color:var(--paper); text-decoration:none; font-weight:700; white-space:nowrap;}
   .ventanas a.activa{background:var(--paper); color:var(--ink);}
   .ventana[hidden]{display:none;}
@@ -245,6 +245,19 @@
   .loader{display:flex; align-items:center; justify-content:center; padding:60px 0; color:var(--muted); gap:10px;}
   .spinner{width:20px; height:20px; border-radius:50%; border:2.5px solid var(--line); border-top-color:var(--maiz); animation:spin 0.7s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
+  /* 📦 Inventario (brigadas/inventario.js) */
+  .inv-campo{min-width:0; padding:10px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--ink); color:var(--paper); font:inherit;}
+  .inv-alta .inv-campo{flex:1 1 180px;}
+  .inv-dia .inv-fecha{width:140px; padding:10px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--ink); color:var(--paper); font:inherit;}
+  .inv-sec{border:1.5px solid var(--line); border-radius:10px; padding:9px 14px; background:transparent; color:var(--muted); font-weight:700; cursor:pointer;}
+  .inv-grupo{background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:12px 16px; margin-bottom:10px;}
+  .inv-grupo > summary{cursor:pointer; display:flex; justify-content:space-between; gap:10px; font-weight:800;}
+  .inv-fila{display:flex; align-items:center; gap:8px; padding:10px 0; border-top:1px solid var(--line); margin-top:8px;}
+  .inv-nombre{flex:1; min-width:0; overflow-wrap:anywhere;}
+  .inv-nombre small{display:block; color:var(--muted); font-size:0.78rem;}
+  .inv-nombre small.inv-falta{color:var(--bad); font-weight:800;}
+  .inv-total{width:84px; text-align:right;}
+  .inv-fila [hidden]{display:none;}
   /* ---------- Canal con DiMa (igual que la app de la gerente) ---------- */
   .dima-fab{
     position:fixed; bottom:calc(24px + var(--safe-bottom)); left:20px; z-index:40;
@@ -291,6 +304,7 @@
     <a href="#finanzas" data-v="finanzas">💰 Finanzas</a>
     <a href="#clientes" data-v="clientes">👥 Clientes</a>
     <a href="#eventos" data-v="eventos">🎉 Eventos</a>
+    <a href="#inventario" data-v="inventario">📦 Inventario</a>
   </nav>
   <main>
     <section class="ventana" id="v-inicio">
@@ -334,6 +348,9 @@
         <div class="esqueleto"><div class="hueso"></div><div class="hueso"></div><div class="hueso chico"></div></div>
       </div>
     </section>
+    <section class="ventana" id="v-inventario" hidden>
+      <div id="inventarioContent"></div>
+    </section>
   </main>
 </div>
 
@@ -348,6 +365,7 @@
 <script src="manteles.js"></script>
 <script src="calendario.js"></script>
 <script src="dinero.js"></script>
+<script src="inventario.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   // Sesión compartida con /brigadas/ (mismo origen). Solo el rol Admin entra aquí.
@@ -1831,13 +1849,22 @@
     }
   }
 
-  // ---------- Ventanas (hash: #inicio, #finanzas, #clientes, #eventos) ----------
+  // ---------- Ventanas (hash: #inicio, #finanzas, #clientes, #eventos, #inventario) ----------
   function mostrarVentana(){
     const v = (location.hash || '#inicio').slice(1);
-    const nombre = ['inicio', 'finanzas', 'clientes', 'eventos'].includes(v) ? v : 'inicio';
+    const nombre = ['inicio', 'finanzas', 'clientes', 'eventos', 'inventario'].includes(v) ? v : 'inicio';
     document.querySelectorAll('.ventana').forEach(sec => { sec.hidden = sec.id !== 'v-' + nombre; });
     document.querySelectorAll('#ventanas a').forEach(a => a.classList.toggle('activa', a.dataset.v === nombre));
+    if(nombre === 'inventario') DimaInventario.cargar();
   }
+  DimaInventario.iniciar({
+    api, esc, contenedor: $('inventarioContent'),
+    // Abre a DiMa con la pregunta empezada; la persona completa piezas y colores.
+    preguntar: (fecha) => {
+      $('dimaFab').click();
+      $('dimaTexto').value = `¿Alcanza para un evento el ${fecha ? fecha.split('-').reverse().join('/') : '(día)'} con `;
+    },
+  });
   window.addEventListener('hashchange', mostrarVentana);
   mostrarVentana();
   pintarHome();
@@ -1942,7 +1969,7 @@
   $('entrenarNueva').addEventListener('click', () => { entrenarHistorial = []; entrenarChat.innerHTML = ''; $('entrenarMsg').textContent = ''; });
   $('entrenar').addEventListener('toggle', () => { if($('entrenar').open) cargarCorrecciones(); });
 
-  refreshBtn.addEventListener('click', () => { histCargado = 0; cuadreCargado = 0; loadDashboard(); });
+  refreshBtn.addEventListener('click', () => { histCargado = 0; cuadreCargado = 0; loadDashboard(); if(location.hash === '#inventario') DimaInventario.cargar(); });
   // Desde el calendario: "📋 Abrir ficha completa" lleva a la ficha del evento en 🗓️ Eventos
   // (✏️ Editar, 👷 Asignar, 💰 Dinero), igual que a los gerentes en la app. Víctor 2026-11-11.
   // Si el evento es nuevo (se capturó en el calendario hace menos de 30 s) todavía no está
@@ -1978,7 +2005,7 @@
   try { dimaHistorial = JSON.parse(sessionStorage.getItem(DIMA_KEY) || '[]'); } catch(e){ dimaHistorial = []; }
 
   function pintarDima(extra){
-    const saludo = [{ rol: 'dima', texto: 'Hola 👋 Soy DiMa. Pregúntame lo que necesites de la plataforma, Telegram, el staff o los eventos.' }];
+    const saludo = [{ rol: 'dima', texto: 'Hola 👋 Soy DiMa. Pregúntame lo que necesites de la plataforma, Telegram, el staff, los eventos o si alcanza el inventario.' }];
     $('dimaMsgs').innerHTML = [...saludo, ...dimaHistorial, ...(extra ? [extra] : [])].map(m => `<div class="dima-msg ${m.rol}">${esc(m.texto)}</div>`).join('');
     $('dimaMsgs').scrollTop = $('dimaMsgs').scrollHeight;
   }

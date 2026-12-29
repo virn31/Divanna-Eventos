@@ -156,6 +156,15 @@ evento hoy, el evento queda en emergencia. Después puede escribir qué pasa y t
 - DiMa muestra la cuenta con **✅ Registrar** / **❌ Cancelar**. Al registrar se suma a lo que debe el cliente y Diana queda avisada.
 - También en la app: en el evento, **💰 Dinero → Anotar daño o faltante** (con "¿Qué pasó?": completo o daño menor).
 
+## Inventario (Diana, Víctor y Gabriela)
+
+- Dashboard → **📦 Inventario**: cuántas sillas, manteles, copas, platos e insumos hay.
+- Para corregir: escribir la cantidad nueva y **Guardar**. Queda anotado quién la cambió y cuándo. Solo piezas buenas.
+- **➕ Agregar un artículo nuevo**: categoría, nombre con modelo y color, y cantidad.
+- **¿Qué queda libre un día?**: con la fecha se ve lo apartado por los eventos autorizados.
+- **¿Alcanza para un evento?** Preguntarle a DiMa en la app o por Telegram
+  (ej. `¿alcanza para el 15 de enero con 100 sillas Tiffany de plástico y 10 manteles azul rey?`).
+
 ## DiMa, curso y mensajes
 
 

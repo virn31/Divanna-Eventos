@@ -102,6 +102,17 @@ const TEMAS = {
       '• 📞 Al cliente le llega una tarjeta "Quién te atenderá" con tu nombre (sin tu teléfono). Cuando le llames, dile primero tu nombre y su número de pedido (EVT-…): así sabe que eres del equipo y no un fraude.\n' +
       '• No ves precios ni pagos de los pedidos: eso lo llevan Diana y Víctor.',
   },
+  inventario: {
+    boton: '📦 Inventario',
+    texto: () =>
+      '📦 Inventario (Diana, Víctor y Gabriela)\n\n' +
+      'En el dashboard, pestaña "📦 Inventario": cuántas sillas, manteles, copas, platos e insumos hay.\n\n' +
+      '• Para corregir, escribe la cantidad nueva y toca "Guardar". Queda anotado quién la cambió y cuándo.\n' +
+      '• "➕ Agregar un artículo nuevo": elige la categoría y pon modelo y color en el nombre.\n' +
+      '• "¿Qué queda libre un día?": pon la fecha y ves lo apartado por los eventos autorizados.\n' +
+      '• Para saber si alcanza para un evento, pregúntale a DiMa en la app o aquí mismo. Por ejemplo: ¿alcanza para el 15 de enero con 100 sillas Tiffany de plástico y 10 manteles azul rey?\n\n' +
+      'Pon solo las piezas buenas: con ese número se calcula si alcanza.',
+  },
   mensajes: {
     boton: '💬 DiMa y mensajes',
     texto: (rol, gerente) =>
@@ -167,7 +178,7 @@ function temasDe(colaborador, coordina) {
   if (colaborador.rol === ROLES.STAFF) return ['invitaciones', 'problemas'];
   const reporta = colaborador.rol === ROLES.LIDER || colaborador.rol === ROLES.ENCARGADA;
   const cobraDanos = reporta || colaborador.rol === ROLES.ADMIN;
-  return ['app', 'eventos', 'alertas', ...(reporta ? ['reporte'] : []), ...(cobraDanos ? ['danos'] : []), ...(colaborador.gerente ? ['gerente'] : []), ...(coordina ? ['staff'] : []), 'mensajes', 'problemas'];
+  return ['app', 'eventos', 'alertas', ...(reporta ? ['reporte'] : []), ...(cobraDanos ? ['danos'] : []), ...(colaborador.rol === ROLES.ADMIN ? ['inventario'] : []), ...(colaborador.gerente ? ['gerente'] : []), ...(coordina ? ['staff'] : []), 'mensajes', 'problemas'];
 }
 
 function menu(temas, actual = null) {

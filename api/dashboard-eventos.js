@@ -54,6 +54,8 @@ const { aclarar } = require('./_cuadre');
 const { dineroParaApp } = require('./_cargos');
 const { cargarInventario, cargarPersonal, eventoParaAgenda, evaluarDisponibilidad, PERSONAL_BASE_VASO_MAIZ } = require('./_agenda');
 
+const Inventario = require('./_inventario');
+
 const AIRTABLE_BASE_ID = 'appkpCfDADzQJ5G9H';
 const TABLES = {
   EVENTOS: 'tblzLAin65BZPP2c6',
@@ -727,6 +729,15 @@ module.exports = async (req, res) => {
         res.status(200).json({ success: true, ...r });
         return;
       }
+      // 📦 Inventario (api/_inventario.js): solo Admin.
+      const accionInv = Object.hasOwn(Inventario.ACCIONES, (req.body || {}).accion) && Inventario.ACCIONES[req.body.accion];
+      if (accionInv) {
+        if (colaborador.rol !== ROLES.ADMIN) { res.status(403).json({ error: 'Tu rol no tiene acceso al inventario.' }); return; }
+        const r = await accionInv(colaborador, req.body);
+        if (r.error) { res.status(r.codigo || 400).json({ error: r.error }); return; }
+        res.status(200).json({ success: true, ...r });
+        return;
+      }
       // Fuera de Admin, solo los gerentes (cada uno su negocio) y solo para asignar, invitar staff o editar.
       // El líder de brigada también edita los datos de los eventos de su brigada (se revisa en 'editar').
       const accionPedido = (req.body || {}).accion;
@@ -751,6 +762,11 @@ module.exports = async (req, res) => {
   try {
     const admin = await requerirSesion(req, res, [ROLES.ADMIN]);
     if (!admin) return;
+    if ((req.query || {}).vista === 'inventario') {
+      const v = await Inventario.vistaInventario(req.query.fecha);
+      res.status(v.error ? 400 : 200).json(v);
+      return;
+    }
 
     // Traemos todas las brigadas (para el nombre/vehículo/líder de cada una)
     const brigadasData = await airtableGet(`${TABLES.BRIGADAS}`);
